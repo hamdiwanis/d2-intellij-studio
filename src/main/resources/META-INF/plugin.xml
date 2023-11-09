@@ -1,0 +1,23 @@
+<idea-plugin>
+    <version>0.0.1</version>
+    <id>com.hamdiwanis.d2</id>
+    <name>D2</name>
+    <vendor email="hamdiwanis@gmail.com">Hamdi Wanis</vendor>
+    <description>Basic D2 language support for intellij IDEs</description>
+    <depends>com.intellij.modules.platform</depends>
+    <depends>com.intellij.java</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <fileType name="D2 File" language="D2" extensions="d2" implementationClass="com.hamdiwanis.d2.D2FileType" fieldName="INSTANCE" />
+        <lang.parserDefinition language="D2" implementationClass="com.hamdiwanis.d2.D2ParserDefinition"/>
+        <lang.syntaxHighlighterFactory language="D2" implementationClass="com.hamdiwanis.d2.D2SyntaxHighlighterFactory"/>
+        <annotator language="JAVA" implementationClass="com.hamdiwanis.d2.D2Annotator"/>
+        <completion.contributor language="D2" implementationClass="com.hamdiwanis.d2.D2CompletionContributor"/>
+        <psi.referenceContributor language="JAVA" implementation="com.hamdiwanis.d2.D2ReferenceContributor"/>
+        <lang.refactoringSupport language="D2" implementationClass="com.hamdiwanis.d2.D2RefactoringSupportProvider"/>
+        <codeInsight.lineMarkerProvider language="JAVA" implementationClass="com.hamdiwanis.d2.D2LineMarkerProvider"/>
+        <lang.foldingBuilder language="JAVA" implementationClass="com.hamdiwanis.d2.D2FoldingBuilder"/>
+        <lang.formatter language="D2" implementationClass="com.hamdiwanis.d2.D2FormattingModelBuilder"/>
+        <lang.commenter language="D2" implementationClass="com.hamdiwanis.d2.D2Commenter"/>
+    </extensions>
+</idea-plugin>

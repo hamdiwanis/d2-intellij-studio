@@ -1,0 +1,27 @@
+{
+  parserClass="com.hamdiwanis.d2.parser.D2Parser"
+
+  extends="com.intellij.extapi.psi.ASTWrapperPsiElement"
+
+  psiClassPrefix="D2"
+  psiImplClassSuffix="Impl"
+  psiPackage="com.hamdiwanis.d2.psi"
+  psiImplPackage="com.hamdiwanis.d2.psi.impl"
+
+  elementTypeHolderClass="com.hamdiwanis.d2.psi.D2Types"
+  elementTypeClass="com.hamdiwanis.d2.psi.D2ElementType"
+  tokenTypeClass="com.hamdiwanis.d2.psi.D2TokenType"
+
+  psiImplUtilClass="com.hamdiwanis.d2.psi.impl.D2PsiImplUtil"
+}
+
+d2File ::= item_*
+
+private item_ ::= (property|COMMENT|CRLF)
+
+property ::= (KEY? SEPARATOR VALUE?) | KEY
+{
+  mixin="com.hamdiwanis.d2.psi.impl.D2NamedElementImpl"
+  implements="com.hamdiwanis.d2.psi.D2NamedElement"
+  methods=[getKey getValue getName setName getNameIdentifier]
+}
