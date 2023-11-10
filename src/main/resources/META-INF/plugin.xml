@@ -6,6 +6,7 @@
     <description>Basic D2 language support for intellij IDEs</description>
     <depends>com.intellij.modules.platform</depends>
     <depends>com.intellij.java</depends>
+    <depends>com.intellij.platform.images</depends>
 
     <extensions defaultExtensionNs="com.intellij">
         <fileType name="D2 File" language="D2" extensions="d2" implementationClass="com.hamdiwanis.d2.D2FileType" fieldName="INSTANCE" />
@@ -19,5 +20,6 @@
         <lang.foldingBuilder language="JAVA" implementationClass="com.hamdiwanis.d2.D2FoldingBuilder"/>
         <lang.formatter language="D2" implementationClass="com.hamdiwanis.d2.D2FormattingModelBuilder"/>
         <lang.commenter language="D2" implementationClass="com.hamdiwanis.d2.D2Commenter"/>
+        <fileEditorProvider implementation="com.hamdiwanis.d2.editor.D2FileEditorProvider" />
     </extensions>
 </idea-plugin>
