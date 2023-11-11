@@ -5,16 +5,9 @@ import java.util.List;
 import org.jetbrains.annotations.*;
 import com.intellij.psi.PsiElement;
 
-public interface D2Property extends D2NamedElement {
+public interface D2Import extends PsiElement {
 
-  String getKey();
-
-  String getValue();
-
-  String getName();
-
-  PsiElement setName(String newName);
-
-  PsiElement getNameIdentifier();
+  @NotNull
+  List<D2ImportPathPart> getImportPathPartList();
 
 }

@@ -8,16 +8,17 @@ import com.intellij.psi.PsiElement;
 import com.intellij.psi.PsiElementVisitor;
 import com.intellij.psi.util.PsiTreeUtil;
 import static com.hamdiwanis.d2.psi.D2Types.*;
+import com.intellij.extapi.psi.ASTWrapperPsiElement;
 import com.hamdiwanis.d2.psi.*;
 
-public class D2PropertyImpl extends D2NamedElementImpl implements D2Property {
+public class D2IconStatementImpl extends ASTWrapperPsiElement implements D2IconStatement {
 
-  public D2PropertyImpl(@NotNull ASTNode node) {
+  public D2IconStatementImpl(@NotNull ASTNode node) {
     super(node);
   }
 
   public void accept(@NotNull D2Visitor visitor) {
-    visitor.visitProperty(this);
+    visitor.visitIconStatement(this);
   }
 
   @Override
@@ -27,28 +28,9 @@ public class D2PropertyImpl extends D2NamedElementImpl implements D2Property {
   }
 
   @Override
-  public String getKey() {
-    return D2PsiImplUtil.getKey(this);
-  }
-
-  @Override
-  public String getValue() {
-    return D2PsiImplUtil.getValue(this);
-  }
-
-  @Override
-  public String getName() {
-    return D2PsiImplUtil.getName(this);
-  }
-
-  @Override
-  public PsiElement setName(String newName) {
-    return D2PsiImplUtil.setName(this, newName);
-  }
-
-  @Override
-  public PsiElement getNameIdentifier() {
-    return D2PsiImplUtil.getNameIdentifier(this);
+  @NotNull
+  public D2Value getValue() {
+    return findNotNullChildByClass(D2Value.class);
   }
 
 }
