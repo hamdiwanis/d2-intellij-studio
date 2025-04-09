@@ -1,0 +1,288 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="71cd1748-fb5d-43fc-8107-4bed37ceb0d7" name="Changes" comment="Add todos">
+      <change afterPath="$PROJECT_DIR$/.idea/gradle.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/vcs.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/resources/META-INF/pluginIcon_dark.svg" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.run/Run IDE with Plugin.run.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/build.gradle.kts" beforeDir="false" afterPath="$PROJECT_DIR$/build.gradle.kts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/com/hamdiwanis/d2/editor/D2FileEditorProvider.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/com/hamdiwanis/d2/editor/D2FileEditorProvider.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/META-INF/plugin.xml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/META-INF/plugin.xml" afterDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="ChangesViewManager">
+    <option name="groupingKeys">
+      <option value="directory" />
+      <option value="module" />
+    </option>
+  </component>
+  <component name="ExternalProjectsData">
+    <projectState path="$PROJECT_DIR$">
+      <ProjectState />
+    </projectState>
+  </component>
+  <component name="ExternalProjectsManager">
+    <system id="GRADLE">
+      <state>
+        <task path="$PROJECT_DIR$">
+          <activation>
+            <after_sync>
+              <task name="setupDependencies" />
+            </after_sync>
+          </activation>
+        </task>
+        <projects_view>
+          <tree_state>
+            <expand>
+              <path>
+                <item name="" type="6a2764b6:ExternalProjectsStructure$RootNode" />
+                <item name="d2" type="f1a62948:ProjectNode" />
+              </path>
+            </expand>
+            <select />
+          </tree_state>
+        </projects_view>
+      </state>
+    </system>
+  </component>
+  <component name="FileTemplateManagerImpl">
+    <option name="RECENT_TEMPLATES">
+      <list>
+        <option value="Kotlin Class" />
+        <option value="Record" />
+        <option value="Class" />
+      </list>
+    </option>
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="LogFilters">
+    <option name="FILTER_ERRORS" value="false" />
+    <option name="FILTER_WARNINGS" value="false" />
+    <option name="FILTER_INFO" value="true" />
+    <option name="FILTER_DEBUG" value="true" />
+    <option name="CUSTOM_FILTER" />
+  </component>
+  <component name="MacroExpansionManager">
+    <option name="directoryName" value="fuw5rkxc" />
+  </component>
+  <component name="MarkdownSettingsMigration">
+    <option name="stateVersion" value="1" />
+  </component>
+  <component name="ProblemsViewState">
+    <option name="selectedTabId" value="CurrentFile" />
+  </component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 5
+}</component>
+  <component name="ProjectId" id="2XuJV7GkVJP3GnUqkrAgWhKbeeF" />
+  <component name="ProjectLevelVcsManager" settingsEditedManually="true" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "Gradle.Build.executor": "Run",
+    "Gradle.Run.executor": "Run",
+    "Gradle.d2 [setupDependencies].executor": "Run",
+    "RunOnceActivity.OpenProjectViewOnStart": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "RunOnceActivity.go.formatter.settings.were.checked": "true",
+    "RunOnceActivity.go.migrated.go.modules.settings": "true",
+    "WebServerToolWindowFactoryState": "false",
+    "git-widget-placeholder": "master",
+    "go.import.settings.migrated": "true",
+    "k6.free24.notification.shown": "true",
+    "kotlin-language-version-configured": "true",
+    "last_opened_file_path": "/Users/h7/Data/Learn/d2-intellij-plugin/d2",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "settings.editor.selected.configurable": "preferences.pluginManager",
+    "vue.rearranger.settings.migration": "true"
+  }
+}]]></component>
+  <component name="RecentsManager">
+    <key name="CreateClassDialog.RecentsKey">
+      <recent name="com.hamdiwanis.d2.parser" />
+    </key>
+    <key name="CopyFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$/src/main/resources/META-INF" />
+      <recent name="D:\Learn\d2-intellij-plugin\d2\src\main\java\com\hamdiwanis\d2" />
+      <recent name="D:\Learn\d2-intellij-plugin\d2\src\main\java\com\dvd\intellij\d2" />
+      <recent name="D:\Learn\d2-intellij-plugin\d2\src\main\resources" />
+      <recent name="D:\Learn\d2-intellij-plugin\d2\src\main\resources\images" />
+    </key>
+    <key name="MoveFile.RECENT_KEYS">
+      <recent name="D:\Learn\d2-intellij-plugin\d2\src\main\java\com\dvd\intellij\d2" />
+      <recent name="D:\Learn\d2-intellij-plugin\d2\src\main\resources" />
+      <recent name="D:\Learn\d2-intellij-plugin\d2\src\main\kotlin\com\hamdiwanis\d2" />
+      <recent name="D:\Learn\d2-intellij-plugin\d2\src\main\kotlin\com\hamdiwanis\d2\ide\file" />
+      <recent name="D:\Learn\d2-intellij-plugin\d2\src\main\resources\messages" />
+    </key>
+  </component>
+  <component name="RunManager" selected="Gradle.Build">
+    <configuration name="Build" type="GradleRunConfiguration" factoryName="Gradle">
+      <ExternalSystemSettings>
+        <option name="executionName" />
+        <option name="externalProjectPath" value="$PROJECT_DIR$" />
+        <option name="externalSystemIdString" value="GRADLE" />
+        <option name="scriptParameters" value="" />
+        <option name="taskDescriptions">
+          <list />
+        </option>
+        <option name="taskNames">
+          <list>
+            <option value="buildPlugin" />
+          </list>
+        </option>
+        <option name="vmOptions" />
+      </ExternalSystemSettings>
+      <ExternalSystemDebugServerProcess>true</ExternalSystemDebugServerProcess>
+      <ExternalSystemReattachDebugProcess>true</ExternalSystemReattachDebugProcess>
+      <DebugAllEnabled>false</DebugAllEnabled>
+      <RunAsTest>false</RunAsTest>
+      <method v="2" />
+    </configuration>
+    <list>
+      <item itemvalue="Gradle.Run" />
+      <item itemvalue="Gradle.Build" />
+    </list>
+  </component>
+  <component name="SharedIndexes">
+    <attachedChunks>
+      <set>
+        <option value="bundled-jdk-9823dce3aa75-a94e463ab2e7-intellij.indexing.shared.core-IU-243.26053.27" />
+        <option value="bundled-js-predefined-d6986cc7102b-1632447f56bf-JavaScript-IU-243.26053.27" />
+      </set>
+    </attachedChunks>
+  </component>
+  <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="application-level" UseSingleDictionary="true" transferred="true" />
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="71cd1748-fb5d-43fc-8107-4bed37ceb0d7" name="Changes" comment="" />
+      <created>1699473053559</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1699473053559</updated>
+      <workItem from="1699473054588" duration="1791000" />
+      <workItem from="1699521714576" duration="556000" />
+      <workItem from="1699527214065" duration="48882000" />
+      <workItem from="1699606333877" duration="7013000" />
+      <workItem from="1699701621419" duration="24728000" />
+      <workItem from="1699777435088" duration="5000" />
+      <workItem from="1699963858278" duration="681000" />
+      <workItem from="1701898628078" duration="1516000" />
+      <workItem from="1701900159506" duration="2243000" />
+      <workItem from="1701902432215" duration="625000" />
+      <workItem from="1702451772079" duration="140000" />
+      <workItem from="1702452079734" duration="318000" />
+      <workItem from="1702548047001" duration="8000" />
+      <workItem from="1704625347346" duration="1436000" />
+      <workItem from="1704626790675" duration="137000" />
+      <workItem from="1704626931854" duration="806000" />
+      <workItem from="1704628238591" duration="2211000" />
+      <workItem from="1704630669520" duration="1566000" />
+      <workItem from="1704632242155" duration="104000" />
+      <workItem from="1704632350245" duration="70000" />
+      <workItem from="1704632424518" duration="3654000" />
+      <workItem from="1704652667651" duration="139000" />
+      <workItem from="1704652812162" duration="841000" />
+      <workItem from="1704653658494" duration="53000" />
+      <workItem from="1704653720170" duration="582000" />
+      <workItem from="1704654308170" duration="72000" />
+      <workItem from="1704654384240" duration="547000" />
+      <workItem from="1704654936685" duration="298000" />
+      <workItem from="1704655239267" duration="376000" />
+      <workItem from="1704655620532" duration="345000" />
+      <workItem from="1704655971721" duration="317000" />
+      <workItem from="1704656293221" duration="321000" />
+      <workItem from="1704656619426" duration="37000" />
+      <workItem from="1744190481826" duration="1633000" />
+    </task>
+    <task id="LOCAL-00001" summary="init">
+      <option name="closed" value="true" />
+      <created>1699553440050</created>
+      <option name="number" value="00001" />
+      <option name="presentableId" value="LOCAL-00001" />
+      <option name="project" value="LOCAL" />
+      <updated>1699553440050</updated>
+    </task>
+    <task id="LOCAL-00002" summary="init">
+      <option name="closed" value="true" />
+      <created>1699606278416</created>
+      <option name="number" value="00002" />
+      <option name="presentableId" value="LOCAL-00002" />
+      <option name="project" value="LOCAL" />
+      <updated>1699606278416</updated>
+    </task>
+    <task id="LOCAL-00003" summary="Working version for preview">
+      <option name="closed" value="true" />
+      <created>1699613333562</created>
+      <option name="number" value="00003" />
+      <option name="presentableId" value="LOCAL-00003" />
+      <option name="project" value="LOCAL" />
+      <updated>1699613333562</updated>
+    </task>
+    <task id="LOCAL-00004" summary="Working version for highlight">
+      <option name="closed" value="true" />
+      <created>1699734168941</created>
+      <option name="number" value="00004" />
+      <option name="presentableId" value="LOCAL-00004" />
+      <option name="project" value="LOCAL" />
+      <updated>1699734168941</updated>
+    </task>
+    <task id="LOCAL-00005" summary="Add todos">
+      <option name="closed" value="true" />
+      <created>1699734992465</created>
+      <option name="number" value="00005" />
+      <option name="presentableId" value="LOCAL-00005" />
+      <option name="project" value="LOCAL" />
+      <updated>1699734992465</updated>
+    </task>
+    <option name="localTasksCounter" value="6" />
+    <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
+  </component>
+  <component name="VcsManagerConfiguration">
+    <MESSAGE value="init" />
+    <MESSAGE value="Working version for preview" />
+    <MESSAGE value="Working version for highlight" />
+    <MESSAGE value="Add todos" />
+    <option name="LAST_COMMIT_MESSAGE" value="Add todos" />
+  </component>
+  <component name="VgoProject">
+    <settings-migrated>true</settings-migrated>
+  </component>
+  <component name="XDebuggerManager">
+    <breakpoint-manager>
+      <breakpoints>
+        <breakpoint enabled="true" type="java-exception">
+          <properties class="java.lang.Throwable" package="java.lang" />
+          <option name="timeStamp" value="3" />
+        </breakpoint>
+      </breakpoints>
+    </breakpoint-manager>
+  </component>
+  <component name="XSLT-Support.FileAssociations.UIState">
+    <expand />
+    <select />
+  </component>
+</project>

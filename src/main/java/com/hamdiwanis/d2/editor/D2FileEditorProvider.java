@@ -30,9 +30,8 @@ public final class D2FileEditorProvider implements FileEditorProvider, DumbAware
             return false;
         }
 
-        String version = new Jaxec("d2", "--version").withRedirect(false).withCheck(false).exec();
-
-        return version.startsWith("v");
+        String version = new Jaxec("/opt/homebrew/bin/d2", "--version").withRedirect(false).withCheck(false).exec();
+        return version.split("\\.").length == 3;
     }
 
     public VirtualFile createFileIfNotExists(VirtualFile parent, String fileName) {
@@ -68,9 +67,9 @@ public final class D2FileEditorProvider implements FileEditorProvider, DumbAware
 
         final Runnable refreshFile = () -> {
             var filePath = file.getPath();
-            var generateOut = new Jaxec("d2", filePath, svgFile.getPath()).withCheck(false).exec();
+            var generateOut = new Jaxec("/opt/homebrew/bin/d2", filePath, svgFile.getPath()).withCheck(false).exec();
             System.out.println(generateOut);
-            var formatOut = new Jaxec("d2", "fmt", filePath).withCheck(false).exec();
+            var formatOut = new Jaxec("/opt/homebrew/bin/d2", "fmt", filePath).withCheck(false).exec();
             System.out.println(formatOut);
 
             Runnable fileRunnable = () -> file.refresh(true, false);

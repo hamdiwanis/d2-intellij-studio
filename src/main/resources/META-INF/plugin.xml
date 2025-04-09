@@ -1,11 +1,10 @@
 <idea-plugin>
-    <version>0.0.1</version>
+    <version>0.0.7</version>
     <id>com.hamdiwanis.d2</id>
     <name>D2</name>
     <vendor email="hamdiwanis@gmail.com">Hamdi Wanis</vendor>
     <description>Basic D2 language support for intellij IDEs</description>
     <depends>com.intellij.modules.platform</depends>
-    <depends>com.intellij.java</depends>
     <depends>com.intellij.platform.images</depends>
 
     <extensions defaultExtensionNs="com.intellij">

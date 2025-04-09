@@ -1,17 +1,16 @@
 plugins {
-    id("java")
     id("org.jetbrains.intellij") version "1.15.0"
 }
 
 group = "com.hamdiwanis.d2"
-version = "0.0.1"
+version = "0.0.7"
 
 repositories {
     mavenCentral()
 }
 
 dependencies {
-    implementation("com.yegor256:jaxec:0.2.0")
+    implementation("com.yegor256:jaxec:0.3.1")
 }
 
 // Include the generated files in the source set
@@ -30,16 +29,16 @@ java {
 // Configure Gradle IntelliJ Plugin
 // Read more: https://plugins.jetbrains.com/docs/intellij/tools-gradle-intellij-plugin.html
 intellij {
-    version.set("2023.2.4")
+    version.set("2023.3.2")
     type.set("IC") // Target IDE Platform
 
-    plugins.set(listOf("com.intellij.java", "com.intellij.platform.images"))
+    plugins.set(listOf("com.intellij.platform.images"))
 }
 
 tasks {
     patchPluginXml {
         sinceBuild.set("222")
-        untilBuild.set("232.*")
+        untilBuild.set("*-*.*.*")
     }
 
     signPlugin {
