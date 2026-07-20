@@ -20,9 +20,16 @@ import com.intellij.openapi.fileEditor.FileEditorProvider;
 
 import com.yegor256.Jaxec;
 
+import java.io.File;
 import java.io.IOException;
 
 public final class D2FileEditorProvider implements FileEditorProvider, DumbAware, Disposable {
+
+    /**
+     * Absolute path to the resolved {@code d2} executable, or {@code null} if it
+     * could not be found. Resolved lazily and cached for the lifetime of the plugin.
+     */
+    private static volatile String d2Path;
 
     public boolean accept(@NotNull final Project project, @NotNull final VirtualFile file) {
         var extension = file.getExtension();
@@ -30,8 +37,62 @@ public final class D2FileEditorProvider implements FileEditorProvider, DumbAware
             return false;
         }
 
-        String version = new Jaxec("/opt/homebrew/bin/d2", "--version").withRedirect(false).withCheck(false).exec();
-        return version.split("\\.").length == 3;
+        var d2 = resolveD2();
+        if (d2 == null) {
+            return false;
+        }
+
+        try {
+            String version = new Jaxec(d2, "--version").withRedirect(false).withCheck(false).exec();
+            return version.split("\\.").length == 3;
+        } catch (RuntimeException e) {
+            // d2 could not be launched (e.g. disappeared, not executable). Don't
+            // let it bubble up as a PluginException and break the editor.
+            return false;
+        }
+    }
+
+    /**
+     * Locates the {@code d2} executable. GUI-launched IDEs do not inherit the
+     * shell {@code PATH}, so we probe the common install locations first and fall
+     * back to whatever {@code PATH} the process was given.
+     *
+     * @return an absolute path to a runnable {@code d2}, or {@code null} if none was found
+     */
+    private static String resolveD2() {
+        var cached = d2Path;
+        if (cached != null) {
+            return cached;
+        }
+
+        String[] candidates = {
+                "/opt/homebrew/bin/d2",       // Homebrew on Apple Silicon
+                "/usr/local/bin/d2",          // Homebrew on Intel / manual install
+                "/usr/bin/d2",
+                System.getProperty("user.home") + "/.local/bin/d2",
+                System.getProperty("user.home") + "/go/bin/d2",
+        };
+        for (String candidate : candidates) {
+            var f = new File(candidate);
+            if (f.canExecute()) {
+                d2Path = candidate;
+                return candidate;
+            }
+        }
+
+        // Fall back to whatever is on PATH for this process.
+        String path = System.getenv("PATH");
+        if (path != null) {
+            for (String dir : path.split(File.pathSeparator)) {
+                var f = new File(dir, "d2");
+                if (f.canExecute()) {
+                    d2Path = f.getAbsolutePath();
+                    return d2Path;
+                }
+            }
+        }
+
+        return null;
     }
 
     public VirtualFile createFileIfNotExists(VirtualFile parent, String fileName) {
@@ -65,12 +126,22 @@ public final class D2FileEditorProvider implements FileEditorProvider, DumbAware
         TextEditor editor = (TextEditor) TextEditorProvider.getInstance().createEditor(project, file);
         var svgFile = createFileIfNotExists(file.getParent(), file.getNameWithoutExtension() + ".svg");
 
+        final String d2 = resolveD2();
+
         final Runnable refreshFile = () -> {
+            if (d2 == null) {
+                return;
+            }
             var filePath = file.getPath();
-            var generateOut = new Jaxec("/opt/homebrew/bin/d2", filePath, svgFile.getPath()).withCheck(false).exec();
-            System.out.println(generateOut);
-            var formatOut = new Jaxec("/opt/homebrew/bin/d2", "fmt", filePath).withCheck(false).exec();
-            System.out.println(formatOut);
+            try {
+                var generateOut = new Jaxec(d2, filePath, svgFile.getPath()).withCheck(false).exec();
+                System.out.println(generateOut);
+                var formatOut = new Jaxec(d2, "fmt", filePath).withCheck(false).exec();
+                System.out.println(formatOut);
+            } catch (RuntimeException e) {
+                System.out.println("d2 execution failed: " + e.getMessage());
+                return;
+            }
 
             Runnable fileRunnable = () -> file.refresh(true, false);
             RefreshQueue.getInstance().refresh(true, false, fileRunnable, ModalityState.current(), file);
