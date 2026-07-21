@@ -8,7 +8,7 @@ import com.intellij.openapi.project.DumbAware;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.vfs.*;
 import com.intellij.openapi.vfs.newvfs.RefreshQueue;
-import org.intellij.images.editor.impl.jcef.JCefImageViewer;
+import com.intellij.platform.images.jcef.JCefImageViewer;
 import org.jetbrains.annotations.NotNull;
 import com.hamdiwanis.d2.D2FileType;
 import com.intellij.openapi.fileEditor.FileEditorPolicy;

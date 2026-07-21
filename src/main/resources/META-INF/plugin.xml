@@ -1,5 +1,5 @@
 <idea-plugin>
-    <version>0.0.7</version>
+    <version>0.0.9</version>
     <id>com.hamdiwanis.d2</id>
     <name>D2</name>
     <vendor email="hamdiwanis@gmail.com">Hamdi Wanis</vendor>
