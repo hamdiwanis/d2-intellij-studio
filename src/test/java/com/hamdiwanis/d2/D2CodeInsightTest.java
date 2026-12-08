@@ -192,19 +192,35 @@ public class D2CodeInsightTest extends BasePlatformTestCase {
         assertEquals(List.of(), problems);
     }
 
-    public void testNamesAreColouredByWhatTheyStandFor() {
+    public void testNamesAreColouredByKindUnlessOwnColoursIsOn() {
+        String text = "vars: {\n  region: eu\n}\nclasses: {\n  service: {style.fill: red}\n}\napi: ${region} {\n  class: service\n}\napi -> db\n";
+        myFixture.configureByText("a.d2", text);
+        java.util.Map<String, String> colours = new java.util.TreeMap<>();
+        for (HighlightInfo info : myFixture.doHighlighting()) {
+            assertNull(info.forcedTextAttributes);
+            if (info.forcedTextAttributesKey != null && !info.forcedTextAttributesKey.getExternalName().equals("D2_KEYWORD")) {
+                colours.merge(info.forcedTextAttributesKey.getExternalName(),
+                        text.substring(info.getStartOffset(), info.getEndOffset()), (a, b) -> a + "," + b);
+            }
+        }
+        assertEquals("{D2_CLASS=service,service, D2_SHAPE=api,api,db, D2_VARIABLE=region,${region}}", colours.toString());
+    }
+
+    public void testShapesAndClassesHaveTheirOwnColours() {
+        com.hamdiwanis.d2.settings.D2Settings.get().ownColours = true;
+        com.intellij.openapi.util.Disposer.register(getTestRootDisposable(), () -> com.hamdiwanis.d2.settings.D2Settings.get().ownColours = false);
         String text = """
-                vars: {
-                  region: eu
-                }
                 classes: {
                   service: {style.fill: red}
+                  store: {style.fill: blue}
                 }
                 api: Gateway {
                   class: service
                   inner.shape: circle
                 }
-                api -> db
+                db.class: store
+                API -> db
+                api.inner -> db
                 layers: {
                   detail: {
                     queue
@@ -212,21 +228,31 @@ public class D2CodeInsightTest extends BasePlatformTestCase {
                 }
                 """;
         myFixture.configureByText("a.d2", text);
-        java.util.Map<String, String> colours = new java.util.TreeMap<>();
+        java.util.Map<String, java.util.Set<java.awt.Color>> colours = new java.util.TreeMap<>();
+        String board = null;
         for (HighlightInfo info : myFixture.doHighlighting()) {
-            if (info.forcedTextAttributesKey != null && info.forcedTextAttributesKey.getExternalName().startsWith("D2_")) {
-                String name = info.forcedTextAttributesKey.getExternalName();
-                if (!name.equals("D2_KEYWORD")) {
-                    colours.merge(name, text.substring(info.getStartOffset(), info.getEndOffset()), (a, b) -> a + "," + b);
-                }
+            String name = text.substring(info.getStartOffset(), info.getEndOffset());
+            if (info.forcedTextAttributes != null && info.forcedTextAttributes.getForegroundColor() != null) {
+                colours.computeIfAbsent(name, k -> new java.util.HashSet<>()).add(info.forcedTextAttributes.getForegroundColor());
+            } else if (info.forcedTextAttributesKey == com.hamdiwanis.d2.highlight.D2SyntaxHighlighter.BOARD) {
+                board = name;
             }
         }
-        assertEquals("{D2_BOARD=detail, D2_CLASS=service,service, D2_SHAPE=api,inner,api,db,queue}",
-                colours.toString());
+        assertEquals("detail", board);
+        assertEquals("[API, api, db, inner, queue, service, store]", colours.keySet().toString());
+        colours.values().forEach(set -> assertEquals(1, set.size())); // the same wherever it is written
+        assertEquals(colours.get("api"), colours.get("API"));
+        java.util.Set<Object> different = new java.util.HashSet<>();
+        for (String name : List.of("api", "db", "inner", "service", "store")) {
+            different.add(colours.get(name));
+        }
+        assertTrue(different.size() >= 4); // twelve colours: two of five may meet
     }
 
     public void testEachVariableHasItsOwnColour() {
-        String text = "vars: {\n  region: eu\n  zone: a\n  net.name: core\n}\nx: ${region} ${zone}\ny: \"${net.name} in ${region}\"\n";
+        com.hamdiwanis.d2.settings.D2Settings.get().ownColours = true;
+        com.intellij.openapi.util.Disposer.register(getTestRootDisposable(), () -> com.hamdiwanis.d2.settings.D2Settings.get().ownColours = false);
+        String text = "vars: {\n  region: eu\n  zone: a\n  net.name: core\n}\nx: ${region} ${zone}\nw: {icon: ${zone}}\nv: ${region}\ny: \"${net.name} in ${region}\"\n";
         myFixture.configureByText("a.d2", text);
         java.util.Map<String, java.util.Set<java.awt.Color>> colours = new java.util.TreeMap<>();
         for (HighlightInfo info : myFixture.doHighlighting()) {
@@ -235,6 +261,7 @@ public class D2CodeInsightTest extends BasePlatformTestCase {
                         .add(info.forcedTextAttributes.getForegroundColor());
             }
         }
+        colours.keySet().removeAll(List.of("v", "w", "x", "y")); // the shapes
         assertEquals("[${net.name}, ${region}, ${zone}, name, net, region, zone]", colours.keySet().toString());
         colours.values().forEach(set -> assertEquals(1, set.size())); // the same wherever it is written
         assertEquals(colours.get("region"), colours.get("${region}"));

@@ -8,7 +8,7 @@ Support for the [D2](https://d2lang.com) diagram language in IntelliJ-based IDEs
 - **Preview and text together**: click a shape or connection in the preview to put the caret where it is written; the shape the caret is in is marked in the preview. A diagram with `layers`, `scenarios` or `steps` gets a board switcher in the preview toolbar, and the preview follows the caret into the board it is in.
 - **Gutter icons**: an outline of the shape type beside `shape: cylinder`, and the picture beside `icon: https://...` (fetched once in the background) or a local image path.
 - **New | D2 Diagram**: an empty file, or a flowchart, sequence diagram, tables (ERD), grid or layers to start from.
-- **Syntax highlighting** with a colour settings page (Settings | Editor | Color Scheme | D2). Names are coloured by what they stand for: shapes, classes (where defined and after `class:`), and boards each have their own colour, and every variable has a colour of its own, the same where it is defined and in each `${...}` that uses it.
+- **Syntax highlighting** with a colour settings page (Settings | Editor | Color Scheme | D2). Names are coloured by what they stand for: shapes, classes (where defined and after `class:`), and boards each have a colour. Optionally (Settings | Tools | D2, off by default) every shape, class and variable has a colour of its own, the same wherever it is written: a shape in a connection, a class after `class:`, a variable in `${...}`.
 - **Errors and warnings from the d2 compiler** underlined in the editor. When your d2 has one (0.10.1 does), they come from d2's own language server (`d2 lsp`): one process that stays running, instead of one per check.
 - **Inspections with quick fixes**: unknown shapes and other fixed values, undefined classes, style numbers out of range, hex colours without quotes, deprecated names, properties set twice, unused classes and variables, imports of files that do not exist (Settings | Editor | Inspections | D2).
 - **Completion** for keywords, style properties, shape names, enum values, class names, variables inside `${}`, file paths after `@` and the shapes already on the same board.
@@ -37,6 +37,7 @@ The preview, error checking and formatting need the [d2 command line tool](https
 | Sketch mode | off | Hand-drawn look |
 | Update the preview while typing | on | Off = update on save only |
 | Check for errors with d2's language server | on | Off, or with a d2 that has none: `d2 validate` runs for each check |
+| Give every shape, class and variable its own colour | off | Off = one colour per kind, from the colour scheme. On = a colour per name, picked from the name out of twelve |
 | Write `<name>.svg` next to the `.d2` file on save | on | Overwrites an existing file of that name; always rendered with the light theme, with the icons inside the file (linked instead when one cannot be downloaded) |
 
 ## Building

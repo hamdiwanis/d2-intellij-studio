@@ -1,5 +1,8 @@
 package com.hamdiwanis.d2.settings;
 
+import com.intellij.codeInsight.daemon.DaemonCodeAnalyzer;
+import com.intellij.openapi.project.Project;
+import com.intellij.openapi.project.ProjectManager;
 import com.hamdiwanis.d2.exec.D2Executable;
 import com.intellij.openapi.fileChooser.FileChooserDescriptorFactory;
 import com.intellij.openapi.options.Configurable;
@@ -69,6 +72,7 @@ public final class D2Configurable implements Configurable {
     private JBCheckBox sketch;
     private JBCheckBox liveRender;
     private JBCheckBox useLanguageServer;
+    private JBCheckBox ownColours;
     private JSpinner renderDelay;
     private JBCheckBox writeSvg;
     private JSpinner timeout;
@@ -98,6 +102,7 @@ public final class D2Configurable implements Configurable {
         sketch = new JBCheckBox("Sketch mode (hand-drawn look)");
         liveRender = new JBCheckBox("Update the preview while typing");
         useLanguageServer = new JBCheckBox("Check for errors with d2's language server (d2 lsp) when available");
+        ownColours = new JBCheckBox("Give every shape, class and variable its own colour in the editor");
         renderDelay = new JSpinner(new SpinnerNumberModel(400, 100, 5000, 100));
         writeSvg = new JBCheckBox("On save, write <name>.svg next to the .d2 file");
         timeout = new JSpinner(new SpinnerNumberModel(30, 1, 600, 1));
@@ -121,6 +126,7 @@ public final class D2Configurable implements Configurable {
                 .addComponent(writeSvg)
                 .addTooltip("An existing file with that name is overwritten. Only diagrams that render without errors are written.")
                 .addComponent(useLanguageServer)
+                .addComponent(ownColours)
                 .addTooltip("One d2 process stays running and answers each check. Off, or with a d2 that has none: d2 validate runs for every check.")
                 .addLabeledComponent("Give up rendering after (seconds):", timeout)
                 .addComponentFillVertically(new JPanel(), 0)
@@ -165,6 +171,7 @@ public final class D2Configurable implements Configurable {
                 || sketch.isSelected() != s.sketch
                 || liveRender.isSelected() != s.liveRender
                 || useLanguageServer.isSelected() != s.useLanguageServer
+                || ownColours.isSelected() != s.ownColours
                 || (Integer) renderDelay.getValue() != s.renderDelayMs
                 || writeSvg.isSelected() != s.writeSvgNextToSource
                 || (Integer) timeout.getValue() != s.timeoutSeconds;
@@ -181,6 +188,13 @@ public final class D2Configurable implements Configurable {
         s.sketch = sketch.isSelected();
         s.liveRender = liveRender.isSelected();
         s.useLanguageServer = useLanguageServer.isSelected();
+        boolean recolour = s.ownColours != ownColours.isSelected();
+        s.ownColours = ownColours.isSelected();
+        if (recolour) {
+            for (Project project : ProjectManager.getInstance().getOpenProjects()) {
+                DaemonCodeAnalyzer.getInstance(project).restart("D2 colours changed");
+            }
+        }
         s.renderDelayMs = (Integer) renderDelay.getValue();
         s.writeSvgNextToSource = writeSvg.isSelected();
         s.timeoutSeconds = (Integer) timeout.getValue();
@@ -201,6 +215,7 @@ public final class D2Configurable implements Configurable {
         sketch.setSelected(s.sketch);
         liveRender.setSelected(s.liveRender);
         useLanguageServer.setSelected(s.useLanguageServer);
+        ownColours.setSelected(s.ownColours);
         renderDelay.setValue(s.renderDelayMs);
         renderDelay.setEnabled(s.liveRender);
         writeSvg.setSelected(s.writeSvgNextToSource);

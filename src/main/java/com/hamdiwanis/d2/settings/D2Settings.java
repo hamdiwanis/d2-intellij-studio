@@ -33,6 +33,8 @@ public final class D2Settings implements PersistentStateComponent<D2Settings.Sta
         public int timeoutSeconds = 30;
         /** Check for errors with d2's language server (one process that stays running) when this d2 has one. */
         public boolean useLanguageServer = true;
+        /** Give every shape, class and variable a text colour of its own, instead of one colour per kind. */
+        public boolean ownColours = false;
     }
 
     private State state = new State();
