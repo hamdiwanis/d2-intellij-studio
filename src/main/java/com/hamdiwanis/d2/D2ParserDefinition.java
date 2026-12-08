@@ -1,5 +1,6 @@
 package com.hamdiwanis.d2;
 
+import com.hamdiwanis.d2.lexer.D2LexerAdapter;
 import com.hamdiwanis.d2.parser.D2Parser;
 import com.hamdiwanis.d2.psi.D2File;
 import com.hamdiwanis.d2.psi.D2TokenSets;
@@ -35,7 +36,7 @@ final class D2ParserDefinition implements ParserDefinition {
     @NotNull
     @Override
     public TokenSet getStringLiteralElements() {
-        return TokenSet.EMPTY;
+        return D2TokenSets.STRINGS;
     }
 
     @NotNull
@@ -61,5 +62,4 @@ final class D2ParserDefinition implements ParserDefinition {
     public PsiElement createElement(ASTNode node) {
         return D2Types.Factory.createElement(node);
     }
-
 }

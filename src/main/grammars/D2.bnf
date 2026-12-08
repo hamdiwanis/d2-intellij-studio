@@ -1,0 +1,104 @@
+{
+  parserClass="com.hamdiwanis.d2.parser.D2Parser"
+  parserUtilClass="com.hamdiwanis.d2.parser.D2ParserUtil"
+
+  extends="com.intellij.extapi.psi.ASTWrapperPsiElement"
+
+  psiClassPrefix="D2"
+  psiImplClassSuffix="Impl"
+  psiPackage="com.hamdiwanis.d2.psi"
+  psiImplPackage="com.hamdiwanis.d2.psi.impl"
+
+  elementTypeHolderClass="com.hamdiwanis.d2.psi.D2Types"
+  elementTypeClass="com.hamdiwanis.d2.psi.D2ElementType"
+  tokenTypeClass="com.hamdiwanis.d2.psi.D2TokenType"
+
+  tokens=[
+    LBRACE='{'
+    RBRACE='}'
+    LBRACKET='['
+    RBRACKET=']'
+    LPAREN='('
+    RPAREN=')'
+    COLON=':'
+    SEMICOLON=';'
+    DOT='.'
+    SPREAD='...'
+    AT='@'
+    AMP='&'
+    NOT_AMP='!&'
+    ARROW='->'
+    BACK_ARROW='<-'
+    DOUBLE_ARROW='<->'
+    LINE='--'
+    TRUE='true'
+    FALSE='false'
+    NULL='null'
+
+    // Produced by the lexer (src/main/grammars/D2.flex); the patterns here are only for documentation.
+    KEY='regexp:[\w-]+'
+    STRING='regexp:"([^"\\]|\\.)*"'
+    SINGLE_STRING="regexp:'[^']*'"
+    BLOCK_STRING='regexp:\|[^|]*\|'
+    NUMBER='regexp:-?\d+(\.\d+)?'
+    UNQUOTED_VALUE='regexp:[^\s;{}]+'
+    SUBSTITUTION='regexp:\$\{[^}]*}'
+    COMMENT='regexp:#.*'
+    BLOCK_COMMENT='regexp:"""[^"]*"""'
+  ]
+}
+
+d2File ::= file_item*
+
+// One broken statement must not take the rest of the file with it: skip to the next
+// token that can start a statement and carry on.
+private file_item ::= !<<eof>> item {pin=1 recoverWhile=file_recover}
+private file_recover ::= !statement_start
+private block_item ::= !(RBRACE | <<eof>>) item {pin=1 recoverWhile=block_recover}
+private block_recover ::= !(RBRACE | statement_start)
+private statement_start ::= KEY | STRING | SINGLE_STRING | LPAREN | SPREAD | AT | AMP | NOT_AMP | SEMICOLON
+
+private item ::= SEMICOLON | spread_expr | import_expr | declaration
+
+// ...@file  or  ...${vars}
+spread_expr ::= SPREAD (import_expr | SUBSTITUTION) {
+  pin=1
+  mixin="com.hamdiwanis.d2.psi.impl.D2ReferenceHostMixin"
+}
+import_expr ::= AT import_path {pin=1}
+import_path ::= UNQUOTED_VALUE | STRING | SINGLE_STRING {
+  mixin="com.hamdiwanis.d2.psi.impl.D2ImportPathMixin"
+}
+
+// key, key.path, a -> b, (a -> b)[0].style.x, x.(a -> b)[0].style.y — optionally followed by a value and/or a { map }
+declaration ::= (AMP | NOT_AMP)? subject (COLON value_part? | lazy_block)? {
+  mixin="com.hamdiwanis.d2.psi.impl.D2DeclarationMixin"
+}
+private subject ::= edge_ref | connection | key_path
+edge_ref ::= edge_scope? LPAREN connection RPAREN edge_index? (DOT key_path)? {pin=2}
+// The container the connection is looked up in: x.(a -> b)[0]
+edge_scope ::= key_path DOT &LPAREN
+edge_index ::= LBRACKET KEY RBRACKET {
+  pin=1
+  mixin="com.hamdiwanis.d2.psi.impl.D2EdgeIndexMixin"
+}
+connection ::= key_path connector key_path (connector key_path)* {pin=2}
+connector ::= ARROW | BACK_ARROW | DOUBLE_ARROW | LINE
+key_path ::= key_segment (DOT key_segment)*
+key_segment ::= KEY | STRING | SINGLE_STRING {
+  mixin="com.hamdiwanis.d2.psi.impl.D2KeySegmentMixin"
+  implements="com.intellij.psi.PsiNameIdentifierOwner"
+}
+
+private value_part ::= lazy_block | value lazy_block?
+// A map with balanced braces is taken as one piece and parsed when something looks inside it, and again
+// on its own when it is edited (D2BlockElementType). With a brace missing it is parsed here, right away.
+private lazy_block ::= <<lazyBlock>> | block
+block ::= block_inner {elementTypeFactory="com.hamdiwanis.d2.psi.D2BlockElementType.create"}
+private block_inner ::= LBRACE block_item* RBRACE {pin=1}
+value ::= STRING | SINGLE_STRING | BLOCK_STRING | NUMBER | TRUE | FALSE | NULL
+        | UNQUOTED_VALUE | SUBSTITUTION | import_expr | array {
+  mixin="com.hamdiwanis.d2.psi.impl.D2ReferenceHostMixin"
+}
+array ::= LBRACKET array_item* RBRACKET {pin=1}
+private array_item ::= SEMICOLON | spread_expr | value

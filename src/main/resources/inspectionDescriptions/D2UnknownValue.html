@@ -1,0 +1,14 @@
+<html>
+<body>
+Reports a value that is not one of the fixed set its key accepts: an unknown <code>shape</code>,
+<code>direction</code>, <code>fill-pattern</code> or <code>text-transform</code>, a flag such as
+<code>shadow</code> that is not <code>true</code> or <code>false</code>, and a <code>class</code> that is
+not defined in <code>classes</code>.
+<p>The quick fixes offer the closest valid values.</p>
+<pre><code>
+db.shape: cylindr   # Unknown shape 'cylindr' -> Change to 'cylinder'
+</code></pre>
+<!-- tooltip end -->
+<p>Classes are only checked in files without imports, because an imported file may define them.</p>
+</body>
+</html>

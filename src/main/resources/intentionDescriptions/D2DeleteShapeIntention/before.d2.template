@@ -1,0 +1,4 @@
+<spot>a</spot>: Server
+b
+a -> b
+a.style.fill: red

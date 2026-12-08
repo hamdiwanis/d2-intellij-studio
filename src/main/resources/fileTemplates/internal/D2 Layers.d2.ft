@@ -1,0 +1,15 @@
+app: App {
+  link: layers.app
+}
+database: Database {
+  shape: cylinder
+}
+app -> database
+
+layers: {
+  app: {
+    web: Web
+    api: API
+    web -> api
+  }
+}

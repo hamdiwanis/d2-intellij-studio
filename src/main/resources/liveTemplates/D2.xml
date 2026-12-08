@@ -1,0 +1,61 @@
+<templateSet group="D2">
+    <template name="shp" value="$NAME$: $LABEL$ {&#10;  shape: $SHAPE$&#10;}$END$"
+              description="Shape with a label and a shape type" toReformat="true" toShortenFQNames="false">
+        <variable name="NAME" expression="" defaultValue="&quot;name&quot;" alwaysStopAt="true"/>
+        <variable name="LABEL" expression="" defaultValue="&quot;Label&quot;" alwaysStopAt="true"/>
+        <variable name="SHAPE" expression="complete()" defaultValue="&quot;rectangle&quot;" alwaysStopAt="true"/>
+        <context><option name="D2" value="true"/></context>
+    </template>
+    <template name="conn" value="$FROM$ -&gt; $TO$: $LABEL$$END$"
+              description="Connection with a label" toReformat="true" toShortenFQNames="false">
+        <variable name="FROM" expression="complete()" defaultValue="&quot;a&quot;" alwaysStopAt="true"/>
+        <variable name="TO" expression="complete()" defaultValue="&quot;b&quot;" alwaysStopAt="true"/>
+        <variable name="LABEL" expression="" defaultValue="&quot;label&quot;" alwaysStopAt="true"/>
+        <context><option name="D2" value="true"/></context>
+    </template>
+    <template name="sql" value="$NAME$: {&#10;  shape: sql-table&#10;  id: int {constraint: primary-key}&#10;  $COLUMN$: $TYPE$&#10;}$END$"
+              description="SQL table" toReformat="true" toShortenFQNames="false">
+        <variable name="NAME" expression="" defaultValue="&quot;table&quot;" alwaysStopAt="true"/>
+        <variable name="COLUMN" expression="" defaultValue="&quot;name&quot;" alwaysStopAt="true"/>
+        <variable name="TYPE" expression="" defaultValue="&quot;varchar&quot;" alwaysStopAt="true"/>
+        <context><option name="D2" value="true"/></context>
+    </template>
+    <template name="cls" value="classes: {&#10;  $NAME$: {&#10;    style.fill: &quot;$FILL$&quot;&#10;  }&#10;}$END$"
+              description="Class definition" toReformat="true" toShortenFQNames="false">
+        <variable name="NAME" expression="" defaultValue="&quot;name&quot;" alwaysStopAt="true"/>
+        <variable name="FILL" expression="" defaultValue="&quot;#e0e0e0&quot;" alwaysStopAt="true"/>
+        <context><option name="D2" value="true"/></context>
+    </template>
+    <template name="seq" value="$NAME$: {&#10;  shape: sequence_diagram&#10;  $A$ -&gt; $B$: $MESSAGE$&#10;  $B$ -&gt; $A$: $REPLY$&#10;}$END$"
+              description="Sequence diagram" toReformat="true" toShortenFQNames="false">
+        <variable name="NAME" expression="" defaultValue="&quot;flow&quot;" alwaysStopAt="true"/>
+        <variable name="A" expression="" defaultValue="&quot;alice&quot;" alwaysStopAt="true"/>
+        <variable name="B" expression="" defaultValue="&quot;bob&quot;" alwaysStopAt="true"/>
+        <variable name="MESSAGE" expression="" defaultValue="&quot;request&quot;" alwaysStopAt="true"/>
+        <variable name="REPLY" expression="" defaultValue="&quot;response&quot;" alwaysStopAt="true"/>
+        <context><option name="D2" value="true"/></context>
+    </template>
+    <template name="grid" value="$NAME$: {&#10;  grid-columns: $COLUMNS$&#10;  $END$&#10;}"
+              description="Grid container" toReformat="true" toShortenFQNames="false">
+        <variable name="NAME" expression="" defaultValue="&quot;grid&quot;" alwaysStopAt="true"/>
+        <variable name="COLUMNS" expression="" defaultValue="&quot;3&quot;" alwaysStopAt="true"/>
+        <context><option name="D2" value="true"/></context>
+    </template>
+    <template name="var" value="vars: {&#10;  $NAME$: $VALUE$&#10;}$END$"
+              description="Variables block" toReformat="true" toShortenFQNames="false">
+        <variable name="NAME" expression="" defaultValue="&quot;name&quot;" alwaysStopAt="true"/>
+        <variable name="VALUE" expression="" defaultValue="&quot;value&quot;" alwaysStopAt="true"/>
+        <context><option name="D2" value="true"/></context>
+    </template>
+    <template name="md" value="$NAME$: |md&#10;  $TEXT$&#10;|$END$"
+              description="Markdown text block" toReformat="false" toShortenFQNames="false">
+        <variable name="NAME" expression="" defaultValue="&quot;note&quot;" alwaysStopAt="true"/>
+        <variable name="TEXT" expression="" defaultValue="&quot;# Title&quot;" alwaysStopAt="true"/>
+        <context><option name="D2" value="true"/></context>
+    </template>
+    <template name="layer" value="layers: {&#10;  $NAME$: {&#10;    $END$&#10;  }&#10;}"
+              description="Layers with one board" toReformat="true" toShortenFQNames="false">
+        <variable name="NAME" expression="" defaultValue="&quot;detail&quot;" alwaysStopAt="true"/>
+        <context><option name="D2" value="true"/></context>
+    </template>
+</templateSet>

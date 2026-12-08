@@ -1,0 +1,5 @@
+a: {
+  shape: circle
+  style.fill: red
+}
+b

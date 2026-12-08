@@ -1,0 +1,4 @@
+vars: {
+  fill: "#f00"
+}
+a.style.fill: ${fill}

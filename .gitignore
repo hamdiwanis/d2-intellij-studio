@@ -40,3 +40,10 @@ bin/
 
 ### Mac OS ###
 .DS_Store
+### Generated lexer/parser (./gradlew generateLexer generateParser) ###
+src/main/gen/
+
+### IDE sandbox, local tooling ###
+.intellijPlatform/
+test/.idea/
+*~

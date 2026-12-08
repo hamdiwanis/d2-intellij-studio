@@ -1,0 +1,30 @@
+my_table: {
+  shape: sql_table
+  id: int {constraint: primary_key}
+  last_updated: timestamp with time zone
+  owner_id: int {constraint: [foreign_key; unique]}
+}
+MyClass: {
+  shape: class
+  field: "[]string"
+  +public: int
+  -private: io.RuneReader
+  \#protected: string
+  method(a uint64): (x, y int)
+  +peekn(n int): (s string, eof bool)
+}
+seq: {
+  shape: sequence_diagram
+  alice -> bob: What does it mean\nto be well-adjusted?
+  bob -> alice: The ability to play bridge or\ngolf as if they were games.
+  alice."In the eyes of my dog, I'm a man."
+  group: {
+    alice -> bob: inside
+  }
+}
+grid: {
+  grid-rows: 2
+  grid-columns: 3
+  grid-gap: 0
+  a; b; c; d; e; f
+}

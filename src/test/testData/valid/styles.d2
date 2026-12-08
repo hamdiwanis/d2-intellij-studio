@@ -1,0 +1,41 @@
+x: {
+  style: {
+    opacity: 0.4
+    stroke: "#53C0D8"
+    fill: honeydew
+    stroke-width: 5
+    stroke-dash: 3
+    border-radius: 8
+    shadow: true
+    font-size: 28
+    font-color: red
+    3d: true
+    multiple: true
+    double-border: false
+  }
+}
+y.style.fill-pattern: dots
+y.style.font: mono
+y.style.text-transform: uppercase
+x -> y: hi {
+  style.stroke: deepskyblue
+  style.animated: true
+  source-arrowhead: 1
+  target-arrowhead: * {
+    shape: diamond
+    style.filled: true
+  }
+}
+(x -> y)[0].style.opacity: 0.5
+(x -> y)[0]: null
+icon_shape: {
+  shape: image
+  icon: https://icons.terrastruct.com/essentials%2F004-picture.svg
+}
+linked: {
+  link: https://d2lang.com/tour/intro#anchor
+  tooltip: Total abstinence is easier than perfect moderation
+  near: top-center
+  width: 200
+  height: 100
+}

@@ -1,0 +1,5 @@
+a: {
+  shape: circle
+}
+b
+<spot>a</spot>.style.fill: red

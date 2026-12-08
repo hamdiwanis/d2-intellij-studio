@@ -1,0 +1,17 @@
+direction: down
+
+start: Start {
+  shape: oval
+}
+check: Is it ready? {
+  shape: diamond
+}
+work: Do the work
+done: Done {
+  shape: oval
+}
+
+start -> check
+check -> work: no
+work -> check
+check -> done: yes

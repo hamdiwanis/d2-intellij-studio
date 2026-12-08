@@ -1,0 +1,10 @@
+shape: sequence_diagram
+
+user: User
+app: App
+api: API
+
+user -> app: Open page
+app -> api: Load data
+api -> app: Data
+app -> user: Show page

@@ -1,0 +1,26 @@
+server: Server {
+  process: Process {
+    shape: hexagon
+  }
+  disk
+  process -> disk: writes
+}
+clouds: {
+  aws: AWS {
+    load_balancer -> api
+    api -> db
+  }
+  gcloud: Google Cloud {
+    auth -> db
+  }
+  gcloud -> aws
+}
+clouds.aws.api -> server.process
+server.process.style.fill: "#e3f2fd"
+christmas: {
+  presents
+  _.birthdays.presents -> presents: regift
+}
+birthdays: {
+  presents
+}

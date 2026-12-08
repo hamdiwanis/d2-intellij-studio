@@ -1,40 +1,44 @@
+import org.jetbrains.intellij.platform.gradle.IntelliJPlatformType
+import org.jetbrains.intellij.platform.gradle.TestFrameworkType
+
 plugins {
-    id("org.jetbrains.intellij") version "1.15.0"
+    id("java")
+    id("org.jetbrains.intellij.platform") version "2.20.1"
+    id("org.jetbrains.intellij.platform.grammarkit") version "2.20.1"
 }
 
 group = "com.hamdiwanis.d2"
-version = "0.0.9"
+version = providers.gradleProperty("pluginVersion").get()
 
 repositories {
     mavenCentral()
+    intellijPlatform {
+        defaultRepositories()
+    }
 }
-
-val platformVersion = "2026.2"
 
 dependencies {
-    implementation("com.yegor256:jaxec:0.3.1")
-
-    // The image preview uses org.intellij.images...JCefImageViewer, which since
-    // 2024.x lives in the "intellij.platform.images.jcef" content module, packaged
-    // as a nested lib/modules/*.jar that the 1.x Gradle IntelliJ plugin does not
-    // put on the compile classpath. It is present at runtime (declared via
-    // <depends>com.intellij.platform.images</depends>), so we only need it at
-    // compile time. Discover it from the downloaded SDK so no cache hash is baked in.
-    compileOnly(
-        files(
-            provider {
-                val idea = file(
-                    "${System.getProperty("user.home")}/.gradle/caches/modules-2/files-2.1/" +
-                        "com.jetbrains.intellij.idea/ideaIC/$platformVersion"
-                )
-                idea.walkTopDown().firstOrNull { it.name == "intellij.platform.images.jcef.jar" }
-                    ?: error("intellij.platform.images.jcef.jar not found under $idea — is the $platformVersion SDK downloaded?")
-            }
-        )
-    )
+    intellijPlatform {
+        // Build against a downloaded IDE by default. To build against an IDE that is
+        // already installed (no download), pass -PlocalIdePath=/path/to/IDE.
+        val localIdePath = providers.gradleProperty("localIdePath")
+        if (localIdePath.isPresent) {
+            local(localIdePath.get())
+        } else {
+            intellijIdea(providers.gradleProperty("platformVersion"))
+        }
+        // The preview is drawn by the embedded browser, which newer IDEs ship as a bundled plugin.
+        bundledPlugin("com.intellij.modules.jcef")
+        // Only for the tests: block strings are Markdown unless they say otherwise.
+        testBundledPlugin("org.intellij.plugins.markdown")
+        testFramework(TestFrameworkType.Platform)
+        pluginVerifier()
+        zipSigner()
+    }
+    testImplementation("junit:junit:4.13.2")
 }
 
-// Include the generated files in the source set
+// Generated lexer/parser/PSI live next to the hand-written sources.
 sourceSets {
     main {
         java {
@@ -43,57 +47,82 @@ sourceSets {
     }
 }
 
+// The IDE classes are compiled for a newer JVM than the plugin targets, so compile
+// with a recent JDK (downloaded automatically if missing) but emit Java 21 bytecode.
 java {
-    sourceCompatibility = JavaVersion.VERSION_21
-    targetCompatibility = JavaVersion.VERSION_21
-}
-
-// IntelliJ 2026.2 is built with JBR 25 (class file version 69), which a JDK 21
-// compiler cannot read. Fork javac to a JDK 25 (the bundled JetBrains Runtime)
-// while still emitting Java 21 bytecode for the plugin itself.
-val jbr25Home = file("/Applications/IntelliJ IDEA.app/Contents/jbr/Contents/Home")
-
-tasks.withType<JavaCompile> {
-    // Emit Java 21 bytecode against the Java 21 base APIs (ct.sym), so the plugin
-    // runs on the platform's JBR regardless of the JDK 25 compiler.
-    options.release.set(21)
-    if (jbr25Home.exists()) {
-        options.isFork = true
-        options.forkOptions.javaHome = jbr25Home
+    toolchain {
+        languageVersion.set(JavaLanguageVersion.of(providers.gradleProperty("javaToolchain").get().toInt()))
     }
 }
 
-// Configure Gradle IntelliJ Plugin
-// Read more: https://plugins.jetbrains.com/docs/intellij/tools-gradle-intellij-plugin.html
-intellij {
-    version.set(platformVersion)
-    type.set("IC") // Target IDE Platform
+intellijPlatform {
+    pluginConfiguration {
+        version = providers.gradleProperty("pluginVersion")
+        ideaVersion {
+            sinceBuild = providers.gradleProperty("pluginSinceBuild")
+            untilBuild = provider { null }
+        }
+    }
 
-    plugins.set(listOf("com.intellij.platform.images"))
+    signing {
+        certificateChain = providers.environmentVariable("CERTIFICATE_CHAIN")
+        privateKey = providers.environmentVariable("PRIVATE_KEY")
+        password = providers.environmentVariable("PRIVATE_KEY_PASSWORD")
+    }
+
+    publishing {
+        token = providers.environmentVariable("PUBLISH_TOKEN")
+    }
+
+    pluginVerification {
+        ides {
+            // Checks against the one IDE the plugin is built with, so nothing else is downloaded.
+            // recommended() instead checks every supported release, at several GB of download each.
+            val verifierIdePath = providers.gradleProperty("localIdePath")
+            if (verifierIdePath.isPresent) {
+                local(verifierIdePath.get())
+            } else {
+                create(IntelliJPlatformType.IntellijIdea, providers.gradleProperty("platformVersion"))
+            }
+        }
+    }
 }
 
 tasks {
-    // The plugin contributes no searchable settings, and running this task launches
-    // a headless 262 IDE that the 1.x plugin runner cannot drive. Skip it.
-    buildSearchableOptions {
-        enabled = false
+    withType<JavaCompile> {
+        options.release.set(21)
+        options.encoding = "UTF-8"
+        options.compilerArgs.add("-Xlint:deprecation")
     }
 
-    patchPluginXml {
-        // The preview uses com.intellij.platform.images.jcef.JCefImageViewer, which
-        // only exists in 2024.x+ (packaged in the split images content module). The
-        // plugin can no longer load on older IDEs, so the floor is raised to 262.
-        sinceBuild.set("262")
-        untilBuild.set(provider { null })
+    generateLexer {
+        sourceFile.set(file("src/main/grammars/D2.flex"))
+        targetRootOutputDir.set(file("src/main/gen"))
     }
 
-    signPlugin {
-        certificateChain.set(System.getenv("CERTIFICATE_CHAIN"))
-        privateKey.set(System.getenv("PRIVATE_KEY"))
-        password.set(System.getenv("PRIVATE_KEY_PASSWORD"))
+    generateParser {
+        sourceFile.set(file("src/main/grammars/D2.bnf"))
+        targetRootOutputDir.set(file("src/main/gen"))
+        pathToParser.set("com/hamdiwanis/d2/parser/D2Parser.java")
+        pathToPsiRoot.set("com/hamdiwanis/d2/psi")
+        purgeOldFiles.set(true)
     }
 
-    publishPlugin {
-        token.set(System.getenv("PUBLISH_TOKEN"))
+    compileJava {
+        dependsOn(generateLexer, generateParser)
+    }
+
+    test {
+        useJUnit()
+    }
+
+    // The sandbox IDE started by `./gradlew runIde`: skip the first-run dialogs.
+    runIde {
+        jvmArgs(
+            "-Didea.trust.all.projects=true",
+            "-Dide.show.tips.on.startup.default.value=false",
+            "-Djb.consents.confirmation.enabled=false",
+            "-Djb.privacy.policy.text=<!--999.999-->",
+        )
     }
 }

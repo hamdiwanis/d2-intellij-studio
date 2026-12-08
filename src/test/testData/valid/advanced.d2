@@ -1,0 +1,77 @@
+vars: {
+  d2-config: {
+    theme-id: 4
+    dark-theme-id: 200
+    sketch: true
+    layout-engine: elk
+    pad: 0
+  }
+  primaryColor: "#0D32B2"
+  region: eu-west-1
+  nested: {
+    name: db
+  }
+}
+classes: {
+  load balancer: {
+    label: load\nbalancer
+    width: 100
+    style: {
+      stroke-width: 0
+      fill: ${primaryColor}
+    }
+  }
+  unhealthy: {
+    style.fill: "#FE7070"
+  }
+}
+web traffic -> web lb
+web lb.class: load balancer
+api1.class: [unhealthy; load balancer]
+hi: Server in ${region} (${nested.name})
+spreaded: {
+  ...${nested}
+}
+
+*.style.fill: yellow
+**.shape: circle
+x -> *
+*: {
+  &shape: person
+  style.multiple: true
+}
+*: {
+  !&shape: person
+  style.opacity: 0.5
+}
+(* -> *)[*].style.stroke: red
+
+...@shared
+imported: @models/user
+also: @"./relative path/x.d2"
+team: {
+  ...@team
+}
+
+layers: {
+  deploy: {
+    aws -> gcloud
+  }
+}
+scenarios: {
+  hot: {
+    web lb.style.fill: red
+  }
+}
+steps: {
+  1: {
+    a -> b
+  }
+}
+عربي -> 日本語: تسمية
+
+# connection looked up inside a container
+box: {
+  in -> out
+}
+box.(in -> out)[0].style.stroke: blue

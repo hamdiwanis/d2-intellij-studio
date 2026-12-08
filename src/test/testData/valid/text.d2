@@ -1,0 +1,34 @@
+explanation: |md
+  # I can do headers
+  - lists
+  - lists
+
+  And other normal markdown stuff
+|
+code: |go
+  awsSession := From(c.Request.Context())
+  client := s3.New(awsSession)
+|
+ts: ||ts
+  declare function getSmallPet(): Fish | Bird;
+||
+perl: |||perl
+  my $x = $a || $b;
+|||
+tick: |`ts
+  let j: string | number;
+`|
+latex: |latex
+  \\lim_{h \\rightarrow 0 } \\frac{f(x+h)-f(x)}{h}
+|
+title: A winning strategy {
+  shape: text
+  near: top-center
+  style.font-size: 55
+}
+explanation -> code: note # trailing comment
+"""
+A block comment
+over two lines
+"""
+after: fine

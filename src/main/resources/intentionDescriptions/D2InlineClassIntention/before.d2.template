@@ -1,0 +1,8 @@
+classes: {
+  hot: {
+    style.fill: red
+  }
+}
+a: {
+  <spot>class</spot>: hot
+}

@@ -1,1 +1,30 @@
-a -> b: test12
+# Sample diagram for trying the plugin in the sandbox IDE (./gradlew runIde).
+vars: {
+  region: eu-west-1
+}
+direction: right
+
+users: Users {
+  shape: person
+}
+API Gateway: "Gateway (${region})" {
+  style.fill: "#e3f2fd"
+  style.shadow: true
+}
+services: Services {
+  orders
+  billing
+  orders -> billing: invoice
+}
+db: Database {
+  shape: cylinder
+}
+notes: |md
+  ## Notes
+  Traffic enters through the gateway.
+|
+
+users -> API Gateway: HTTPS
+API Gateway -> services.orders
+services.orders -> db: reads/writes
+services.billing -> db

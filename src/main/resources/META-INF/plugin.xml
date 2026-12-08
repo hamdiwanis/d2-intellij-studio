@@ -1,20 +1,203 @@
 <idea-plugin>
-    <version>0.0.9</version>
     <id>com.hamdiwanis.d2</id>
     <name>D2</name>
     <vendor email="hamdiwanis@gmail.com">Hamdi Wanis</vendor>
-    <description>Basic D2 language support for intellij IDEs</description>
+    <description><![CDATA[
+        <p>Support for the <a href="https://d2lang.com">D2</a> diagram scripting language.</p>
+        <ul>
+            <li>Live diagram preview beside the editor, with zoom, pan and export to SVG, PNG or PDF</li>
+            <li>Syntax highlighting with its own colour settings page</li>
+            <li>Errors from the d2 compiler shown in the editor</li>
+            <li>Inspections with quick fixes for unknown values, out-of-range styles, unquoted colours and more</li>
+            <li>Completion for keywords, shapes, style properties and declared shapes</li>
+            <li>Go to declaration, find usages and rename for shapes, classes, variables and boards; navigation to imported files and to the connection an edge reference names</li>
+            <li>Imports: names are followed across files, with path completion and Go to Symbol</li>
+            <li>Quick Documentation for keywords, shapes, classes and variables; inlay hints for variable values</li>
+            <li>Smart Enter and indentation, live templates, Surround With, Move Statement, Join Lines, breadcrumbs</li>
+            <li>Structure view, code folding, brace matching, commenting and colour swatches</li>
+            <li>Reformat Code using <code>d2 fmt</code></li>
+        </ul>
+        <p>Requires the <a href="https://d2lang.com/tour/install">d2 command line tool</a> for the preview,
+        error checking and formatting. Settings are under <b>Settings | Tools | D2</b>.</p>
+    ]]></description>
+    <change-notes><![CDATA[
+        <ul>
+            <li>New lexer and parser covering the full D2 syntax</li>
+            <li>Live preview that renders in the background and no longer changes your files</li>
+            <li>Settings page, d2 error reporting, completion, navigation, rename, structure view and formatting</li>
+            <li>Intentions (Alt-Enter): nested map / dotted key, merge declarations, flip arrow, split chain,
+                extract and inline variables and classes, delete a shape with its connections</li>
+            <li>Markdown, LaTeX and code inside <code>|md ... |</code> block strings get their own highlighting and completion</li>
+            <li>Preview: click a shape to jump to its text, the shape at the caret is marked, board switcher for layers,
+                scenarios and steps; diagrams with several boards now render</li>
+            <li>Gutter icons for shape types and <code>icon:</code> pictures; New | D2 Diagram with templates</li>
+            <li>Faster checking: errors come from d2's language server when your d2 has one, with exact ranges and warnings;
+                the preview and the error check share their results; maps are parsed again on their own when edited</li>
+        </ul>
+    ]]></change-notes>
+
     <depends>com.intellij.modules.platform</depends>
-    <depends>com.intellij.platform.images</depends>
+    <!-- The embedded browser that draws the preview. -->
+    <depends>com.intellij.modules.jcef</depends>
 
     <extensions defaultExtensionNs="com.intellij">
         <fileType name="D2 File" language="D2" extensions="d2" implementationClass="com.hamdiwanis.d2.D2FileType"
                   fieldName="INSTANCE"/>
         <lang.parserDefinition language="D2" implementationClass="com.hamdiwanis.d2.D2ParserDefinition"/>
-        <lang.syntaxHighlighterFactory language="D2"
-                                       implementationClass="com.hamdiwanis.d2.D2SyntaxHighlighterFactory"/>
 
-        <lang.commenter language="D2" implementationClass="com.hamdiwanis.d2.D2Commenter"/>
-        <fileEditorProvider implementation="com.hamdiwanis.d2.editor.D2FileEditorProvider"/>
+        <lang.syntaxHighlighterFactory language="D2"
+                                       implementationClass="com.hamdiwanis.d2.highlight.D2SyntaxHighlighterFactory"/>
+        <colorSettingsPage implementation="com.hamdiwanis.d2.highlight.D2ColorSettingsPage"/>
+        <annotator language="D2" implementationClass="com.hamdiwanis.d2.highlight.D2Annotator"/>
+        <externalAnnotator language="D2" implementationClass="com.hamdiwanis.d2.highlight.D2ExternalAnnotator"/>
+        <colorProvider implementation="com.hamdiwanis.d2.highlight.D2ColorProvider"/>
+
+        <lang.commenter language="D2" implementationClass="com.hamdiwanis.d2.editing.D2Commenter"/>
+        <lang.braceMatcher language="D2" implementationClass="com.hamdiwanis.d2.editing.D2BraceMatcher"/>
+        <lang.quoteHandler language="D2" implementationClass="com.hamdiwanis.d2.editing.D2QuoteHandler"/>
+        <lang.foldingBuilder language="D2" implementationClass="com.hamdiwanis.d2.editing.D2FoldingBuilder"/>
+
+        <completion.contributor language="D2"
+                                implementationClass="com.hamdiwanis.d2.completion.D2CompletionContributor"/>
+        <lang.psiStructureViewFactory language="D2"
+                                      implementationClass="com.hamdiwanis.d2.structure.D2StructureViewFactory"/>
+        <lang.findUsagesProvider language="D2"
+                                 implementationClass="com.hamdiwanis.d2.reference.D2FindUsagesProvider"/>
+        <lang.namesValidator language="D2" implementationClass="com.hamdiwanis.d2.reference.D2NamesValidator"/>
+
+        <localInspection language="D2" groupName="D2" shortName="D2UnknownValue" displayName="Unknown value"
+                         enabledByDefault="true" level="WARNING"
+                         implementationClass="com.hamdiwanis.d2.inspection.D2UnknownValueInspection"/>
+        <localInspection language="D2" groupName="D2" shortName="D2ValueRange" displayName="Style value out of range"
+                         enabledByDefault="true" level="WARNING"
+                         implementationClass="com.hamdiwanis.d2.inspection.D2ValueRangeInspection"/>
+        <localInspection language="D2" groupName="D2" shortName="D2UnquotedColor"
+                         displayName="Hex colour without quotes" enabledByDefault="true" level="WARNING"
+                         implementationClass="com.hamdiwanis.d2.inspection.D2UnquotedColorInspection"/>
+        <localInspection language="D2" groupName="D2" shortName="D2DeprecatedName" displayName="Deprecated name"
+                         enabledByDefault="true" level="WEAK WARNING"
+                         implementationClass="com.hamdiwanis.d2.inspection.D2DeprecatedNameInspection"/>
+        <localInspection language="D2" groupName="D2" shortName="D2OverriddenProperty"
+                         displayName="Property set more than once" enabledByDefault="true" level="WARNING"
+                         implementationClass="com.hamdiwanis.d2.inspection.D2OverriddenPropertyInspection"/>
+        <localInspection language="D2" groupName="D2" shortName="D2UnusedDefinition"
+                         displayName="Unused class or variable" enabledByDefault="true" level="WEAK WARNING"
+                         implementationClass="com.hamdiwanis.d2.inspection.D2UnusedDefinitionInspection"/>
+
+        <localInspection language="D2" groupName="D2" shortName="D2UnresolvedImport"
+                         displayName="Imported file not found" enabledByDefault="true" level="ERROR"
+                         implementationClass="com.hamdiwanis.d2.inspection.D2UnresolvedImportInspection"/>
+
+        <fileBasedIndex implementation="com.hamdiwanis.d2.index.D2ImportIndex"/>
+        <fileBasedIndex implementation="com.hamdiwanis.d2.index.D2SymbolIndex"/>
+        <gotoSymbolContributor implementation="com.hamdiwanis.d2.reference.D2SymbolContributor"/>
+
+        <lang.documentationProvider language="D2"
+                                    implementationClass="com.hamdiwanis.d2.documentation.D2DocumentationProvider"/>
+        <codeInsight.declarativeInlayProvider language="D2" providerId="d2.variable.values"
+                                              implementationClass="com.hamdiwanis.d2.hints.D2VariableHintsProvider"
+                                              isEnabledByDefault="true" group="VALUES_GROUP"
+                                              bundle="messages.D2Bundle" nameKey="hints.variables.name"
+                                              descriptionKey="hints.variables.description"/>
+        <codeInsight.declarativeInlayProvider language="D2" providerId="d2.value.ranges"
+                                              implementationClass="com.hamdiwanis.d2.hints.D2RangeHintsProvider"
+                                              isEnabledByDefault="false" group="VALUES_GROUP"
+                                              bundle="messages.D2Bundle" nameKey="hints.ranges.name"
+                                              descriptionKey="hints.ranges.description"/>
+
+        <lang.formatter language="D2" implementationClass="com.hamdiwanis.d2.format.D2FormattingModelBuilder"/>
+        <fileTypeIndentOptionsProvider implementation="com.hamdiwanis.d2.format.D2IndentOptionsProvider"/>
+        <enterHandlerDelegate implementation="com.hamdiwanis.d2.editing.D2EnterHandler" order="first"/>
+        <enterBetweenBracesDelegate language="D2" implementationClass="com.hamdiwanis.d2.editing.D2EnterBetweenBraces"/>
+        <defaultLiveTemplates file="/liveTemplates/D2.xml"/>
+        <liveTemplateContext contextId="D2" implementation="com.hamdiwanis.d2.editing.D2TemplateContext"/>
+        <lang.surroundDescriptor language="D2" implementationClass="com.hamdiwanis.d2.editing.D2SurroundDescriptor"/>
+        <statementUpDownMover implementation="com.hamdiwanis.d2.editing.D2StatementMover"/>
+        <joinLinesHandler implementation="com.hamdiwanis.d2.editing.D2JoinLinesHandler"/>
+        <extendWordSelectionHandler implementation="com.hamdiwanis.d2.editing.D2SelectionHandler"/>
+        <breadcrumbsInfoProvider implementation="com.hamdiwanis.d2.editing.D2BreadcrumbsProvider"/>
+
+        <formattingService implementation="com.hamdiwanis.d2.format.D2FormattingService"/>
+
+        <fileEditorProvider implementation="com.hamdiwanis.d2.editor.D2SplitEditorProvider"/>
+        <editorNotificationProvider
+                implementation="com.hamdiwanis.d2.editor.D2MissingExecutableNotificationProvider"/>
+
+        <applicationService serviceImplementation="com.hamdiwanis.d2.settings.D2Settings"/>
+        <applicationConfigurable parentId="tools" id="com.hamdiwanis.d2.settings"
+                                 instance="com.hamdiwanis.d2.settings.D2Configurable" displayName="D2"/>
+        <notificationGroup id="D2" displayType="BALLOON"/>
+
+        <!-- Markdown, LaTeX and code inside |tag ... | block strings -->
+        <multiHostInjector implementation="com.hamdiwanis.d2.injection.D2BlockInjector"/>
+
+        <!-- Gutter: shape outlines and icon pictures -->
+        <codeInsight.lineMarkerProvider language="D2" implementationClass="com.hamdiwanis.d2.gutter.D2LineMarkerProvider"/>
+
+        <!-- New | D2 Diagram -->
+        <internalFileTemplate name="D2 Diagram"/>
+        <internalFileTemplate name="D2 Flowchart"/>
+        <internalFileTemplate name="D2 Sequence Diagram"/>
+        <internalFileTemplate name="D2 Tables"/>
+        <internalFileTemplate name="D2 Grid"/>
+        <internalFileTemplate name="D2 Layers"/>
+
+        <!-- Intentions (Alt-Enter) -->
+        <intentionAction>
+            <language>D2</language>
+            <className>com.hamdiwanis.d2.intention.D2NestKeyIntention</className>
+            <category>D2</category>
+        </intentionAction>
+        <intentionAction>
+            <language>D2</language>
+            <className>com.hamdiwanis.d2.intention.D2FlattenKeyIntention</className>
+            <category>D2</category>
+        </intentionAction>
+        <intentionAction>
+            <language>D2</language>
+            <className>com.hamdiwanis.d2.intention.D2MergeDeclarationsIntention</className>
+            <category>D2</category>
+        </intentionAction>
+        <intentionAction>
+            <language>D2</language>
+            <className>com.hamdiwanis.d2.intention.D2FlipArrowIntention</className>
+            <category>D2</category>
+        </intentionAction>
+        <intentionAction>
+            <language>D2</language>
+            <className>com.hamdiwanis.d2.intention.D2SplitChainIntention</className>
+            <category>D2</category>
+        </intentionAction>
+        <intentionAction>
+            <language>D2</language>
+            <className>com.hamdiwanis.d2.intention.D2ExtractVariableIntention</className>
+            <category>D2</category>
+        </intentionAction>
+        <intentionAction>
+            <language>D2</language>
+            <className>com.hamdiwanis.d2.intention.D2InlineVariableIntention</className>
+            <category>D2</category>
+        </intentionAction>
+        <intentionAction>
+            <language>D2</language>
+            <className>com.hamdiwanis.d2.intention.D2ExtractClassIntention</className>
+            <category>D2</category>
+        </intentionAction>
+        <intentionAction>
+            <language>D2</language>
+            <className>com.hamdiwanis.d2.intention.D2InlineClassIntention</className>
+            <category>D2</category>
+        </intentionAction>
+        <intentionAction>
+            <language>D2</language>
+            <className>com.hamdiwanis.d2.intention.D2DeleteShapeIntention</className>
+            <category>D2</category>
+        </intentionAction>
     </extensions>
+
+    <actions>
+        <action id="D2.NewDiagram" class="com.hamdiwanis.d2.actions.D2CreateFileAction">
+            <add-to-group group-id="NewGroup" anchor="before" relative-to-action="NewFromTemplate"/>
+        </action>
+    </actions>
 </idea-plugin>

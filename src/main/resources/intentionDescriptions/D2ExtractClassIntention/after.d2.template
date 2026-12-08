@@ -1,0 +1,8 @@
+classes: {
+  a: {
+    style.fill: red
+  }
+}
+a: {
+  class: a
+}

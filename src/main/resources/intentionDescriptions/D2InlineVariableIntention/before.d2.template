@@ -1,0 +1,4 @@
+vars: {
+  <spot>color</spot>: red
+}
+a.style.fill: ${color}
