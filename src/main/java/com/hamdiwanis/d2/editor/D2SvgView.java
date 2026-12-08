@@ -2,7 +2,9 @@ package com.hamdiwanis.d2.editor;
 
 import com.intellij.openapi.Disposable;
 import com.intellij.openapi.application.ApplicationManager;
+import com.intellij.openapi.diagnostic.Logger;
 import com.intellij.openapi.util.Disposer;
+import com.intellij.openapi.util.SystemInfo;
 import com.intellij.ui.jcef.JBCefBrowser;
 import com.intellij.ui.jcef.JBCefBrowserBase;
 import com.intellij.ui.jcef.JBCefJSQuery;
@@ -14,155 +16,21 @@ import org.jetbrains.annotations.Nullable;
 
 import javax.swing.JComponent;
 import java.awt.Color;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
+import java.lang.reflect.Proxy;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
+import java.util.Objects;
 import java.util.function.Consumer;
 
 /** Shows an SVG in an embedded browser with zooming and panning. Use from the EDT. */
 final class D2SvgView implements Disposable {
 
-    private static final String PAGE = """
-            <!DOCTYPE html>
-            <html>
-            <head>
-            <meta charset="utf-8">
-            <style>
-              html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg, #ffffff); }
-              body { cursor: grab; user-select: none; }
-              body.dragging { cursor: grabbing; }
-              #stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
-              g.d2-at-caret { filter: drop-shadow(0 0 3px #3574f0) drop-shadow(0 0 6px #3574f0); }
-            </style>
-            </head>
-            <body>
-            <div id="stage"></div>
-            <script>
-              var stage = document.getElementById('stage');
-              var scale = 1, tx = 0, ty = 0, fitMode = true, w = 0, h = 0, marked = null;
+    private static final Logger LOG = Logger.getInstance(D2SvgView.class);
 
-              function apply() {
-                stage.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + scale + ')';
-              }
-              function fit() {
-                fitMode = true;
-                if (!w || !h) return;
-                var pad = 16;
-                var s = Math.min((innerWidth - 2 * pad) / w, (innerHeight - 2 * pad) / h, 1);
-                scale = s > 0 ? s : 1;
-                tx = (innerWidth - w * scale) / 2;
-                ty = (innerHeight - h * scale) / 2;
-                apply();
-              }
-              function zoomTo(s, cx, cy) {
-                fitMode = false;
-                s = Math.max(0.05, Math.min(20, s));
-                tx = cx - (cx - tx) * s / scale;
-                ty = cy - (cy - ty) * s / scale;
-                scale = s;
-                apply();
-              }
-              function zoomBy(f) { zoomTo(scale * f, innerWidth / 2, innerHeight / 2); }
-              function actualSize() { zoomTo(1, innerWidth / 2, innerHeight / 2); }
-              function setBackground(color) { document.documentElement.style.setProperty('--bg', color); }
-              function setSvg(b64) {
-                var bytes = Uint8Array.from(atob(b64), function (c) { return c.charCodeAt(0); });
-                var text = new TextDecoder('utf-8').decode(bytes);
-                var svg = new DOMParser().parseFromString(text, 'image/svg+xml').documentElement;
-                if (!svg || svg.nodeName !== 'svg') return;
-                var box = svg.viewBox && svg.viewBox.baseVal;
-                var nw = box && box.width ? box.width : (parseFloat(svg.getAttribute('width')) || 800);
-                var nh = box && box.height ? box.height : (parseFloat(svg.getAttribute('height')) || 600);
-                svg.setAttribute('width', nw);
-                svg.setAttribute('height', nh);
-                svg.style.display = 'block';
-                stage.replaceChildren(document.importNode(svg, true));
-                var first = !w;
-                w = nw; h = nh;
-                if (fitMode || first) fit(); else apply();
-                highlight(marked);
-              }
-
-              // d2 gives the group of every shape and connection its ID as a class: base64 of the escaped text.
-              var entities = document.createElement('textarea');
-              function decode(name) {
-                try {
-                  var bytes = Uint8Array.from(atob(name), function (c) { return c.charCodeAt(0); });
-                  entities.innerHTML = new TextDecoder('utf-8', {fatal: true}).decode(bytes);
-                  return entities.value;
-                } catch (e) {
-                  return null;
-                }
-              }
-              function idOf(group) {
-                var name = group.classList && group.classList.length ? group.classList[0] : null;
-                return name && name !== 'shape' && name !== 'connection' ? decode(name) : null;
-              }
-              function idAt(element) {
-                for (var e = element; e && e !== stage && e !== document; e = e.parentNode) {
-                  var id = e.nodeName === 'g' ? idOf(e) : null;
-                  if (id) return id;
-                }
-                return null;
-              }
-              function highlight(id) {
-                marked = id;
-                var old = stage.querySelectorAll('g.d2-at-caret');
-                for (var i = 0; i < old.length; i++) old[i].classList.remove('d2-at-caret');
-                if (!id) return;
-                var wanted = id.toLowerCase();
-                var groups = stage.querySelectorAll('g[class]');
-                for (var j = 0; j < groups.length; j++) {
-                  var found = idOf(groups[j]);
-                  if (found && found.toLowerCase() === wanted) { groups[j].classList.add('d2-at-caret'); return; }
-                }
-              }
-
-              addEventListener('resize', function () { if (fitMode) fit(); });
-              addEventListener('wheel', function (e) {
-                e.preventDefault();
-                if (e.ctrlKey || e.metaKey) {
-                  zoomTo(scale * Math.exp(-e.deltaY * 0.01), e.clientX, e.clientY);
-                } else {
-                  fitMode = false;
-                  tx -= e.deltaX; ty -= e.deltaY;
-                  apply();
-                }
-              }, {passive: false});
-
-              var drag = null, press = null;
-              addEventListener('mousedown', function (e) {
-                if (e.button !== 0) return;
-                drag = {x: e.clientX, y: e.clientY};
-                press = {x: e.clientX, y: e.clientY, target: e.target};
-                document.body.classList.add('dragging');
-              });
-              addEventListener('mousemove', function (e) {
-                if (!drag) return;
-                fitMode = false;
-                tx += e.clientX - drag.x; ty += e.clientY - drag.y;
-                drag = {x: e.clientX, y: e.clientY};
-                apply();
-              });
-              addEventListener('mouseup', function (e) {
-                drag = null;
-                document.body.classList.remove('dragging');
-                // A press and release in one place is a click on a shape; anything longer was a pan.
-                if (press && Math.abs(e.clientX - press.x) < 4 && Math.abs(e.clientY - press.y) < 4 && window.d2Open) {
-                  var id = idAt(press.target);
-                  if (id) window.d2Open(id);
-                }
-                press = null;
-              });
-              addEventListener('dblclick', fit);
-              // Links inside a diagram must not navigate the preview away.
-              addEventListener('click', function (e) {
-                if (e.target.closest && e.target.closest('a')) e.preventDefault();
-              }, true);
-              addEventListener('contextmenu', function (e) { e.preventDefault(); });
-            </script>
-            </body>
-            </html>
-            """;
+    private static final String PAGE = page();
 
     private final JBCefBrowser browser = new JBCefBrowser();
     /** Carries the ID of a clicked shape from the page to the IDE. Has to exist before the page loads. */
@@ -194,6 +62,58 @@ final class D2SvgView implements Disposable {
             }
         }, browser.getCefBrowser());
         browser.loadHTML(PAGE);
+        if (SystemInfo.isMac) {
+            listenForPinch();
+        }
+    }
+
+    private static String page() {
+        try (InputStream in = D2SvgView.class.getResourceAsStream("/d2/preview.html")) {
+            return new String(Objects.requireNonNull(in).readAllBytes(), StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    /**
+     * A pinch on a Mac trackpad zooms. The embedded browser is drawn off screen and is only given wheel
+     * events, so the gesture is taken from the JDK's macOS classes. They exist on macOS only and are opened
+     * to plugins by the IDE's launcher, hence by name; without them the wheel with Cmd still zooms.
+     */
+    private void listenForPinch() {
+        try {
+            Class<?> listener = Class.forName("com.apple.eawt.event.MagnificationListener");
+            Class<?> any = Class.forName("com.apple.eawt.event.GestureListener");
+            Object proxy = Proxy.newProxyInstance(listener.getClassLoader(), new Class<?>[]{listener}, (self, method, args) -> {
+                switch (method.getName()) {
+                    case "magnify" -> {
+                        Object event = args[0];
+                        double by = (Double) event.getClass().getMethod("getMagnification").invoke(event);
+                        if (Double.isFinite(by) && by > -0.9) {
+                            js("pinch(" + (1 + by) + ")");
+                        }
+                        return null;
+                    }
+                    case "equals" -> {
+                        return self == args[0];
+                    }
+                    case "hashCode" -> {
+                        return System.identityHashCode(self);
+                    }
+                    case "toString" -> {
+                        return "D2 preview pinch listener";
+                    }
+                    default -> {
+                        return null;
+                    }
+                }
+            });
+            Class.forName("com.apple.eawt.event.GestureUtilities")
+                    .getMethod("addGestureListenerTo", JComponent.class, any)
+                    .invoke(null, browser.getComponent(), proxy);
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+            LOG.info("No trackpad pinch in the D2 preview: " + e);
+        }
     }
 
     private void onLoaded() {

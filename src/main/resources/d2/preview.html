@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg, #ffffff); }
+  body { cursor: grab; user-select: none; }
+  body.dragging { cursor: grabbing; }
+  /* Its own layer: moving it reuses what is already drawn instead of drawing the diagram again. */
+  #stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+  rect.d2-at-caret { fill: none; stroke: #3574f0; stroke-width: 3; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script>
+  var SVG_NS = 'http://www.w3.org/2000/svg';
+  var MAX_DRAWN = 30000; // longest side, in pixels, the diagram is drawn at; past it the picture is stretched
+  var stage = document.getElementById('stage');
+  var svg = null, w = 0, h = 0;
+  // scale: the zoom the user sees. drawn: the zoom the diagram was last drawn at. While a zoom is going on the
+  // drawn picture is stretched, which is cheap; it is drawn again, sharp, once the zoom has stopped.
+  var scale = 1, drawn = 1, tx = 0, ty = 0, fitMode = true, marked = null, mark = null;
+  var frame = 0, settling = 0, mouseX = -1, mouseY = -1;
+
+  function paint() {
+    frame = 0;
+    var stretch = scale / drawn;
+    var x = stretch === 1 ? Math.round(tx) : tx, y = stretch === 1 ? Math.round(ty) : ty;
+    stage.style.transform = 'translate(' + x + 'px,' + y + 'px)' + (stretch === 1 ? '' : ' scale(' + stretch + ')');
+  }
+  /** Several wheel or mouse events between two frames move the diagram once. */
+  function apply() {
+    if (!frame) frame = requestAnimationFrame(paint);
+  }
+  function size() {
+    if (!svg) return;
+    svg.setAttribute('width', w * drawn);
+    svg.setAttribute('height', h * drawn);
+  }
+  function sharpen() {
+    settling = 0;
+    var wanted = Math.min(scale, MAX_DRAWN / Math.max(w, h, 1));
+    if (wanted === drawn) return;
+    drawn = wanted;
+    size();
+    if (frame) cancelAnimationFrame(frame);
+    paint();
+  }
+  function zoomed() {
+    apply();
+    clearTimeout(settling);
+    settling = setTimeout(sharpen, 150);
+  }
+  function fit() {
+    fitMode = true;
+    if (!w || !h) return;
+    var pad = 16;
+    var s = Math.min((innerWidth - 2 * pad) / w, (innerHeight - 2 * pad) / h, 1);
+    scale = s > 0 ? s : 1;
+    tx = (innerWidth - w * scale) / 2;
+    ty = (innerHeight - h * scale) / 2;
+    clearTimeout(settling);
+    sharpen();
+    apply();
+  }
+  function zoomTo(s, cx, cy) {
+    fitMode = false;
+    s = Math.max(0.05, Math.min(20, s));
+    tx = cx - (cx - tx) * s / scale;
+    ty = cy - (cy - ty) * s / scale;
+    scale = s;
+    zoomed();
+  }
+  function zoomBy(f) { zoomTo(scale * f, innerWidth / 2, innerHeight / 2); }
+  /** A pinch on the trackpad: zooms around the pointer. */
+  function pinch(f) {
+    var inside = mouseX >= 0 && mouseY >= 0 && mouseX <= innerWidth && mouseY <= innerHeight;
+    zoomTo(scale * f, inside ? mouseX : innerWidth / 2, inside ? mouseY : innerHeight / 2);
+  }
+  function actualSize() { zoomTo(1, innerWidth / 2, innerHeight / 2); }
+  function panBy(dx, dy) {
+    fitMode = false;
+    tx += dx; ty += dy;
+    apply();
+  }
+  function setBackground(color) { document.documentElement.style.setProperty('--bg', color); }
+  function setSvg(b64) {
+    var bytes = Uint8Array.from(atob(b64), function (c) { return c.charCodeAt(0); });
+    var text = new TextDecoder('utf-8').decode(bytes);
+    var parsed = new DOMParser().parseFromString(text, 'image/svg+xml').documentElement;
+    if (!parsed || parsed.nodeName !== 'svg') return;
+    var box = parsed.viewBox && parsed.viewBox.baseVal;
+    var nw = box && box.width ? box.width : (parseFloat(parsed.getAttribute('width')) || 800);
+    var nh = box && box.height ? box.height : (parseFloat(parsed.getAttribute('height')) || 600);
+    if (!parsed.getAttribute('viewBox')) parsed.setAttribute('viewBox', '0 0 ' + nw + ' ' + nh);
+    parsed.style.display = 'block';
+    var first = !w;
+    svg = document.importNode(parsed, true);
+    w = nw; h = nh;
+    size();
+    stage.replaceChildren(svg);
+    mark = null;
+    if (fitMode || first) fit(); else apply();
+    highlight(marked);
+  }
+
+  // d2 gives the group of every shape and connection its ID as a class: base64 of the escaped text.
+  var entities = document.createElement('textarea');
+  function decode(name) {
+    try {
+      var bytes = Uint8Array.from(atob(name), function (c) { return c.charCodeAt(0); });
+      entities.innerHTML = new TextDecoder('utf-8', {fatal: true}).decode(bytes);
+      return entities.value;
+    } catch (e) {
+      return null;
+    }
+  }
+  function idOf(group) {
+    var name = group.classList && group.classList.length ? group.classList[0] : null;
+    return name && name !== 'shape' && name !== 'connection' ? decode(name) : null;
+  }
+  function idAt(element) {
+    for (var e = element; e && e !== stage && e !== document; e = e.parentNode) {
+      var id = e.nodeName === 'g' ? idOf(e) : null;
+      if (id) return id;
+    }
+    return null;
+  }
+  /** Marks a shape with a frame around it. A frame, not a glow: a filter is drawn again on every move. */
+  function highlight(id) {
+    marked = id;
+    if (mark) { mark.remove(); mark = null; }
+    if (!id) return;
+    var wanted = id.toLowerCase();
+    var groups = stage.querySelectorAll('g[class]');
+    for (var j = 0; j < groups.length; j++) {
+      var found = idOf(groups[j]);
+      if (!found || found.toLowerCase() !== wanted) continue;
+      var shape = groups[j].querySelector('.shape') || groups[j];
+      var box;
+      try { box = shape.getBBox(); } catch (e) { return; }
+      if (!box.width && !box.height) box = groups[j].getBBox();
+      mark = document.createElementNS(SVG_NS, 'rect');
+      mark.setAttribute('class', 'd2-at-caret');
+      mark.setAttribute('x', box.x - 5);
+      mark.setAttribute('y', box.y - 5);
+      mark.setAttribute('width', box.width + 10);
+      mark.setAttribute('height', box.height + 10);
+      mark.setAttribute('rx', 6);
+      groups[j].parentNode.appendChild(mark);
+      return;
+    }
+  }
+
+  addEventListener('resize', function () { if (fitMode) fit(); });
+  addEventListener('wheel', function (e) {
+    e.preventDefault();
+    if (e.ctrlKey || e.metaKey) {
+      // Ctrl/Cmd with the wheel; a browser also reports a trackpad pinch this way.
+      zoomTo(scale * Math.exp(-e.deltaY * 0.01), e.clientX, e.clientY);
+    } else {
+      panBy(-e.deltaX, -e.deltaY);
+    }
+  }, {passive: false});
+
+  var drag = null, press = null;
+  addEventListener('mousedown', function (e) {
+    if (e.button !== 0) return;
+    drag = {x: e.clientX, y: e.clientY};
+    press = {x: e.clientX, y: e.clientY, target: e.target};
+    document.body.classList.add('dragging');
+  });
+  addEventListener('mousemove', function (e) {
+    mouseX = e.clientX; mouseY = e.clientY;
+    if (!drag) return;
+    panBy(e.clientX - drag.x, e.clientY - drag.y);
+    drag = {x: e.clientX, y: e.clientY};
+  });
+  addEventListener('mouseleave', function () { mouseX = mouseY = -1; });
+  addEventListener('mouseup', function (e) {
+    drag = null;
+    document.body.classList.remove('dragging');
+    // A press and release in one place is a click on a shape; anything longer was a pan.
+    if (press && Math.abs(e.clientX - press.x) < 4 && Math.abs(e.clientY - press.y) < 4 && window.d2Open) {
+      var id = idAt(press.target);
+      if (id) window.d2Open(id);
+    }
+    press = null;
+  });
+  addEventListener('dblclick', fit);
+  // Links inside a diagram must not navigate the preview away.
+  addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('a')) e.preventDefault();
+  }, true);
+  addEventListener('contextmenu', function (e) { e.preventDefault(); });
+</script>
+</body>
+</html>

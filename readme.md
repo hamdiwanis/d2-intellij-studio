@@ -4,7 +4,7 @@ Support for the [D2](https://d2lang.com) diagram language in IntelliJ-based IDEs
 
 ## Features
 
-- **Live preview** beside the editor: renders unsaved text in the background, with zoom, pan, fit and export to SVG, PNG or PDF. A diagram that does not compile is skipped and the last valid render stays on screen. Icons are loaded by the preview itself, so one that cannot be downloaded leaves a gap instead of failing the diagram; a layout engine chosen in an imported file (`vars.d2-config.layout-engine`) is respected.
+- **Live preview** beside the editor: renders unsaved text in the background, with zoom, pan, fit and export to SVG, PNG or PDF. Two fingers on the trackpad pan, a pinch zooms around the pointer (macOS), and so does the wheel with Cmd/Ctrl; double-click fits. A diagram that does not compile is skipped and the last valid render stays on screen. Icons are loaded by the preview itself, so one that cannot be downloaded leaves a gap instead of failing the diagram; a layout engine chosen in an imported file (`vars.d2-config.layout-engine`) is respected.
 - **Preview and text together**: click a shape or connection in the preview to put the caret where it is written; the shape the caret is in is marked in the preview. A diagram with `layers`, `scenarios` or `steps` gets a board switcher in the preview toolbar, and the preview follows the caret into the board it is in.
 - **Gutter icons**: an outline of the shape type beside `shape: cylinder`, and the picture beside `icon: https://...` (fetched once in the background) or a local image path.
 - **New | D2 Diagram**: an empty file, or a flowchart, sequence diagram, tables (ERD), grid or layers to start from.
