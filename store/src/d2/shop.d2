@@ -1,0 +1,18 @@
+vars: {
+  region: eu-west-1
+}
+classes: {
+  service: {style.border-radius: 8}
+  store: {shape: cylinder}
+}
+
+users: Users {shape: person}
+gateway: API Gateway {class: service}
+orders: Orders {class: service}
+db: Orders DB (${region}) {class: store}
+events: Events {shape: queue}
+
+users -> gateway: HTTPS
+gateway -> orders: REST
+orders -> db: SQL
+orders -> events: publish

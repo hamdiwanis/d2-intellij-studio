@@ -1,38 +1,42 @@
 <idea-plugin>
     <id>com.hamdiwanis.d2</id>
-    <name>D2</name>
+    <name>D2 Studio</name>
     <vendor email="hamdiwanis@gmail.com">Hamdi Wanis</vendor>
     <description><![CDATA[
-        <p>Support for the <a href="https://d2lang.com">D2</a> diagram scripting language.</p>
+        <p>Write <a href="https://d2lang.com">D2</a> diagrams with a live preview and a full editor: completion,
+        navigation, refactoring and error checking for the D2 diagram scripting language.</p>
         <ul>
-            <li>Live diagram preview beside the editor, with zoom, pan and export to SVG, PNG or PDF</li>
-            <li>Syntax highlighting with its own colour settings page</li>
-            <li>Errors from the d2 compiler shown in the editor</li>
-            <li>Inspections with quick fixes for unknown values, out-of-range styles, unquoted colours and more</li>
-            <li>Completion for keywords, shapes, style properties and declared shapes</li>
-            <li>Go to declaration, find usages and rename for shapes, classes, variables and boards; navigation to imported files and to the connection an edge reference names</li>
-            <li>Imports: names are followed across files, with path completion and Go to Symbol</li>
-            <li>Quick Documentation for keywords, shapes, classes and variables; inlay hints for variable values</li>
-            <li>Smart Enter and indentation, live templates, Surround With, Move Statement, Join Lines, breadcrumbs</li>
-            <li>Structure view, code folding, brace matching, commenting and colour swatches</li>
-            <li>Reformat Code using <code>d2 fmt</code></li>
+            <li><b>Live preview</b> beside the editor: renders as you type, with zoom, pan (trackpad pinch and scroll),
+                fit and export to SVG, PNG or PDF</li>
+            <li><b>Preview and text together</b>: click a shape to jump to its text, the shape at the caret is marked,
+                and a board switcher for layers, scenarios and steps</li>
+            <li><b>Errors and warnings from the d2 compiler</b> in the editor, plus inspections with quick fixes for
+                unknown values, out-of-range styles, unquoted colours, unused classes and variables, missing imports</li>
+            <li><b>Completion</b> for keywords, shapes, style properties, classes, variables, import paths and declared shapes</li>
+            <li><b>Navigation and rename</b> for shapes, classes, variables and boards, across imported files; Go to Symbol</li>
+            <li><b>Intentions</b> (Alt-Enter): nested map / dotted key, merge declarations, flip an arrow, split a chain,
+                extract and inline variables and classes, delete a shape with its connections</li>
+            <li><b>Highlighting by meaning</b>: shapes, classes, variables and boards each have a colour; optionally a
+                colour of its own for every name</li>
+            <li><b>Languages inside block strings</b>: Markdown, LaTeX and code in <code>|md ... |</code> blocks get their own
+                highlighting and completion</li>
+            <li><b>Quick Documentation</b>, inlay hints for variable values, gutter icons for shape types and icons</li>
+            <li><b>New | D2 Diagram</b> with templates, live templates, Surround With, Move Statement, Join Lines, breadcrumbs,
+                structure view, folding, colour swatches</li>
+            <li><b>Reformat Code</b> using <code>d2 fmt</code></li>
         </ul>
         <p>Requires the <a href="https://d2lang.com/tour/install">d2 command line tool</a> for the preview,
         error checking and formatting. Settings are under <b>Settings | Tools | D2</b>.</p>
+        <p>This plugin is not affiliated with Terrastruct, the makers of D2.</p>
     ]]></description>
     <change-notes><![CDATA[
+        <p>First release on the Marketplace.</p>
         <ul>
-            <li>New lexer and parser covering the full D2 syntax</li>
-            <li>Live preview that renders in the background and no longer changes your files</li>
-            <li>Settings page, d2 error reporting, completion, navigation, rename, structure view and formatting</li>
-            <li>Intentions (Alt-Enter): nested map / dotted key, merge declarations, flip arrow, split chain,
-                extract and inline variables and classes, delete a shape with its connections</li>
-            <li>Markdown, LaTeX and code inside <code>|md ... |</code> block strings get their own highlighting and completion</li>
-            <li>Preview: click a shape to jump to its text, the shape at the caret is marked, board switcher for layers,
-                scenarios and steps; diagrams with several boards now render</li>
-            <li>Gutter icons for shape types and <code>icon:</code> pictures; New | D2 Diagram with templates</li>
-            <li>Faster checking: errors come from d2's language server when your d2 has one, with exact ranges and warnings;
-                the preview and the error check share their results; maps are parsed again on their own when edited</li>
+            <li>Live preview with zoom, pan, trackpad gestures, export and a board switcher</li>
+            <li>Click a shape in the preview to jump to its text</li>
+            <li>Errors from the d2 compiler, inspections with quick fixes, completion, navigation, rename and intentions</li>
+            <li>Imports followed across files; Markdown and code highlighted inside block strings</li>
+            <li>Names coloured by what they are: shapes, classes, variables and boards</li>
         </ul>
     ]]></change-notes>
 

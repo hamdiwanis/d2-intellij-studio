@@ -1,4 +1,4 @@
-# D2 for JetBrains IDEs
+# D2 Studio: D2 for JetBrains IDEs
 
 Support for the [D2](https://d2lang.com) diagram language in IntelliJ-based IDEs (2026.2 and later).
 

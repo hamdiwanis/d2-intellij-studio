@@ -1,0 +1,141 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>* { box-sizing: border-box; }
+html, body { margin: 0; width: 1280px; height: 800px; overflow: hidden; }
+body { background: #15161a; color: #dfe1e5; font-family: -apple-system, "SF Pro Text", "Inter", "Helvetica Neue", sans-serif;
+  display: flex; flex-direction: column; padding: 34px 40px 36px; }
+header { flex: none; }
+.brand { display: flex; align-items: baseline; gap: 10px; font-size: 13px; letter-spacing: .04em; color: #8b8f98; text-transform: uppercase; }
+.brand b { color: #6f8cff; font-weight: 700; }
+h1 { margin: 10px 0 6px; font-size: 38px; line-height: 1.12; font-weight: 700; letter-spacing: -.02em; color: #f4f5f7; text-wrap: balance; }
+header p { margin: 0 0 22px; font-size: 17px; line-height: 1.4; color: #a4a8b1; max-width: 1120px; text-wrap: pretty; }
+main { flex: 1; min-height: 0; display: flex; gap: 18px; position: relative; }
+.card { flex: 1; min-width: 0; display: flex; flex-direction: column; background: #1e1f22; border: 1px solid #33353b; border-radius: 12px; overflow: hidden; position: relative; }
+.card.narrow { flex: .8; } .card.wide { flex: 1.25; }
+.tab { flex: none; height: 38px; display: flex; align-items: center; gap: 9px; padding: 0 14px; font-size: 13px; color: #c3c6cd; background: #25262a; border-bottom: 1px solid #33353b; }
+.tab em { width: 14px; height: 14px; border-radius: 3px; background: #476cef; display: inline-block; }
+.tab em.eye { border-radius: 50%; background: none; border: 2px solid #7f8591; width: 13px; height: 13px; }
+.tab .chips { margin-left: auto; display: flex; gap: 6px; }
+.tab .chip { padding: 3px 10px; border-radius: 6px; font-size: 12px; color: #a4a8b1; border: 1px solid #3a3d44; }
+.tab .chip.on { color: #fff; background: #2f55d4; border-color: #2f55d4; }
+.tab .note { margin-left: auto; font-size: 12px; color: #7f8591; }
+.code { flex: 1; padding: 14px 0; font: 14.5px/1.62 "JetBrains Mono", "SF Mono", Menlo, monospace; color: #bcbec4; position: relative; overflow: hidden; }
+.ln { display: flex; white-space: pre; padding-right: 14px; }
+.ln i { flex: none; width: 46px; padding-right: 14px; text-align: right; font-style: normal; color: #4e525b; font-size: 12.5px; }
+.ln.caret { background: #26282e; } .ln.caret i { color: #a4a8b1; }
+.ln.add { background: #1f3326; } .ln.del { background: #3a2226; }
+.ln.dim code { opacity: .45; }
+.kw { color: #cf8e6d; } .str { color: #6aab73; } .num { color: #2aacb8; } .com { color: #7a7e85; font-style: italic; }
+.p { color: #8f939c; } .imp { color: #b3ae60; } .arrow { color: #bcbec4; }
+.shp { color: #c77dbb; } .cls { color: #56a8f5; } .var { color: #e0b46a; font-style: italic; } .brd { color: #c77dbb; font-style: italic; font-weight: 600; }
+.md { color: #bcbec4; } .mdh { color: #cf8e6d; font-weight: 700; } .mdb { font-weight: 700; color: #dfe1e5; } .mdc { color: #6aab73; }
+.o0 { color: #4ec9d4 !important; } .o1 { color: #d19ae8 !important; } .o2 { color: #8bcb6b !important; } .o3 { color: #f0a45d !important; }
+.o4 { color: #6fa8f7 !important; } .o5 { color: #f08cb8 !important; } .o6 { color: #c9cc5a !important; } .o7 { color: #a79bf5 !important; }
+.o8 { color: #5fd1b8 !important; } .o9 { color: #e8937d !important; }
+.err { text-decoration: underline wavy #f75464; text-underline-offset: 4px; }
+.warn { text-decoration: underline wavy #e0a33c; text-underline-offset: 4px; }
+.weak { color: #6f737a !important; }
+.sel { background: #214283; border-radius: 3px; box-shadow: 0 0 0 1px #3a6fd8; }
+.use { background: #2f3b2f; border-radius: 3px; box-shadow: 0 0 0 1px #4d7a4d; }
+.hint { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 4px; background: #2b2d31; color: #868a91; font-size: 12.5px; font-style: normal; }
+.gut { position: absolute; left: 9px; width: 14px; height: 14px; }
+.stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 18px; position: relative; background: #1e1e2e; }
+.stage > svg { max-width: 100%; max-height: 100%; width: auto; height: auto; display: block; border-radius: 6px; }
+.popup { position: absolute; background: #2b2d30; border: 1px solid #43454a; border-radius: 9px; box-shadow: 0 14px 40px rgba(0,0,0,.55); font: 13.5px/1.35 -apple-system, "SF Pro Text", sans-serif; color: #dfe1e5; overflow: hidden; z-index: 5; }
+.popup .row { display: flex; align-items: center; gap: 10px; padding: 7px 14px; white-space: nowrap; }
+.popup .row.on { background: #2e436e; }
+.popup .row small { margin-left: auto; padding-left: 26px; color: #8b8f98; font-size: 12px; }
+.popup .row b { font-weight: 600; color: #fff; }
+.popup .ico { width: 15px; height: 15px; flex: none; border-radius: 4px; background: #e0a33c; }
+.popup .ico.fix { background: #f0a45d; border-radius: 50% 50% 45% 45%; } .popup .ico.k { background: #cf8e6d; } .popup .ico.s { background: #c77dbb; }
+.popup .ico.c { background: #56a8f5; } .popup .ico.v { background: #e0b46a; } .popup .ico.f { background: #7f8591; }
+.popup .head { padding: 9px 14px; border-bottom: 1px solid #43454a; color: #f75464; font-size: 13px; line-height: 1.45; }
+.popup .head.w { color: #e0a33c; }
+.popup .doc { padding: 12px 14px; max-width: 360px; white-space: normal; color: #c3c6cd; }
+.popup .doc b { color: #fff; } .popup .doc code { font: 12.5px "JetBrains Mono", Menlo, monospace; color: #6aab73; }
+.label { font-family: -apple-system, "SF Pro Text", sans-serif; position: absolute; z-index: 6; padding: 6px 12px; border-radius: 999px; background: #2f55d4; color: #fff; font-size: 13px; font-weight: 600; box-shadow: 0 6px 18px rgba(47,85,212,.45); white-space: nowrap; }
+.label.grey { background: #3a3d44; box-shadow: none; color: #dfe1e5; font-weight: 500; }
+.split { display: flex; flex-direction: column; gap: 18px; flex: 1; min-width: 0; }
+.legend { display: flex; gap: 18px; padding: 10px 16px; border-top: 1px solid #33353b; font-size: 12.5px; color: #a4a8b1; background: #25262a; }
+.legend span::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 7px; background: currentColor; }
+.arrowmid { flex: none; align-self: center; font-size: 30px; color: #6f8cff; }
+rect.d2-at-caret { fill: none; stroke: #4a8cff; stroke-width: 3.5; }
+.overview { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 1fr; gap: 14px; flex: 1; }
+.tile { background: #1e1f22; border: 1px solid #33353b; border-radius: 12px; padding: 16px 18px 14px; display: flex; flex-direction: column; gap: 7px; }
+.tile i { width: 30px; height: 30px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font: 700 15px/1 "JetBrains Mono", Menlo, monospace; font-style: normal; color: #15161a; }
+.tile b { font-size: 17px; color: #f4f5f7; letter-spacing: -.01em; }
+.tile span { font-size: 13.5px; line-height: 1.42; color: #a4a8b1; }
+.foot { flex: none; margin-top: 16px; font-size: 13.5px; color: #7f8591; }
+.foot code { font: 13px "JetBrains Mono", Menlo, monospace; color: #6aab73; }
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: 14px; flex: 1; min-width: 0; min-height: 0; }
+.fcard { background: #1e1f22; border: 1px solid #33353b; border-radius: 12px; display: flex; flex-direction: column; overflow: hidden; min-height: 0; }
+.fcard .art { flex: 1; min-height: 0; display: flex; gap: 10px; padding: 12px 14px 8px; position: relative; overflow: hidden; background: #191a1d; border-bottom: 1px solid #2b2d31; }
+.fcard .cap { flex: none; padding: 9px 14px 11px; }
+.fcard .cap b { display: block; font-size: 15.5px; color: #f4f5f7; letter-spacing: -.01em; }
+.fcard .cap span { font-size: 12.5px; color: #9a9ea7; }
+.mini { flex: 1; min-width: 0; font: 11.5px/1.6 "JetBrains Mono", "SF Mono", Menlo, monospace; color: #bcbec4; }
+.mini .ln { padding: 0 6px; border-radius: 3px; } .mini .ln i { display: none; }
+.pic { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; background: #1e1e2e; border-radius: 7px; padding: 6px; position: relative; }
+.pic > svg { width: 100%; height: 100%; display: block; }
+.art .popup { font-size: 11.5px; border-radius: 7px; box-shadow: 0 8px 22px rgba(0,0,0,.5); }
+.art .popup .row { padding: 4px 10px; gap: 7px; } .art .popup .head { padding: 5px 10px; font-size: 11px; }
+.art .popup .ico { width: 11px; height: 11px; border-radius: 3px; } .art .popup .row small { font-size: 10.5px; padding-left: 14px; }
+.art .hint { font-size: 10.5px; padding: 0 5px; }
+.art .to { align-self: center; color: #6f8cff; font-size: 18px; flex: none; }
+.art .filechip { display: inline-block; padding: 1px 7px; border-radius: 5px; background: #2b2d31; color: #c3c6cd; font: 10.5px -apple-system, sans-serif; margin-bottom: 4px; }
+.art .label { font-size: 11px; padding: 3px 9px; }
+
+.mini.half { flex: .78; }
+.fcard .art .pic { flex: 1.1; }
+</style></head><body><header><div class="brand"><b>D2 Studio</b><span>for JetBrains IDEs</span></div><h1>Names coloured by what they are</h1><p>Shapes, classes, variables and boards are told apart at a glance. Turn on the option and every name keeps one colour wherever it is written.</p></header><main><section class="card editor "><div class="tab"><em></em>Colour by type (default)</div><div class="code"><div class="ln "><i>1</i><code><span class="kw">vars</span><span class="p">:</span><span class="str"> </span><span class="p">{</span></code></div>
+<div class="ln "><i>2</i><code>  <span class="var">region</span><span class="p">:</span><span class="str"> eu-west-1</span></code></div>
+<div class="ln "><i>3</i><code><span class="p">}</span></code></div>
+<div class="ln "><i>4</i><code><span class="kw">classes</span><span class="p">:</span><span class="str"> </span><span class="p">{</span></code></div>
+<div class="ln "><i>5</i><code>  <span class="cls">service</span><span class="p">:</span><span class="str"> </span><span class="p">{</span><span class="kw">style</span><span class="p">.</span><span class="kw">border-radius</span><span class="p">:</span><span class="num"> 8</span><span class="p">}</span></code></div>
+<div class="ln "><i>6</i><code>  <span class="cls">store</span><span class="p">:</span><span class="str"> </span><span class="p">{</span><span class="kw">shape</span><span class="p">:</span><span class="str"> cylinder</span><span class="p">}</span></code></div>
+<div class="ln "><i>7</i><code><span class="p">}</span></code></div>
+<div class="ln "><i>8</i><code>&nbsp;</code></div>
+<div class="ln "><i>9</i><code><span class="shp">users</span><span class="p">:</span><span class="str"> Users </span><span class="p">{</span><span class="kw">shape</span><span class="p">:</span><span class="str"> person</span><span class="p">}</span></code></div>
+<div class="ln "><i>10</i><code><span class="shp">gateway</span><span class="p">:</span><span class="str"> API Gateway </span><span class="p">{</span><span class="kw">class</span><span class="p">:</span> <span class="cls">service</span><span class="p">}</span></code></div>
+<div class="ln "><i>11</i><code><span class="shp">orders</span><span class="p">:</span><span class="str"> Orders </span><span class="p">{</span><span class="kw">class</span><span class="p">:</span> <span class="cls">service</span><span class="p">}</span></code></div>
+<div class="ln "><i>12</i><code><span class="shp">db</span><span class="p">:</span><span class="str"> Orders DB ($</span><span class="p">{</span><span class="shp">region</span><span class="p">}</span><span class="shp">)</span> <span class="p">{</span><span class="kw">class</span><span class="p">:</span> <span class="cls">store</span><span class="p">}</span></code></div>
+<div class="ln "><i>13</i><code><span class="shp">events</span><span class="p">:</span><span class="str"> Events </span><span class="p">{</span><span class="kw">shape</span><span class="p">:</span><span class="str"> queue</span><span class="p">}</span></code></div>
+<div class="ln "><i>14</i><code>&nbsp;</code></div>
+<div class="ln "><i>15</i><code><span class="shp">users</span> <span class="arrow">-&gt;</span> <span class="shp">gateway</span><span class="p">:</span><span class="str"> HTTPS</span></code></div>
+<div class="ln "><i>16</i><code><span class="shp">gateway</span> <span class="arrow">-&gt;</span> <span class="shp">orders</span><span class="p">:</span><span class="str"> REST</span></code></div>
+<div class="ln "><i>17</i><code><span class="shp">orders</span> <span class="arrow">-&gt;</span> <span class="shp">db</span><span class="p">:</span><span class="str"> SQL</span></code></div>
+<div class="ln "><i>18</i><code><span class="shp">orders</span> <span class="arrow">-&gt;</span> <span class="shp">events</span><span class="p">:</span><span class="str"> publish</span></code></div></div><div class="legend"><span style="color:#c77dbb">shape</span><span style="color:#56a8f5">class</span><span style="color:#e0b46a">variable</span><span style="color:#cf8e6d">keyword</span></div></section><section class="card editor "><div class="tab"><em></em>A colour of its own for every name (optional)</div><div class="code"><div class="ln "><i>1</i><code><span class="kw">vars</span><span class="p">:</span><span class="str"> </span><span class="p">{</span></code></div>
+<div class="ln "><i>2</i><code>  <span class="var o5">region</span><span class="p">:</span><span class="str"> eu-west-1</span></code></div>
+<div class="ln "><i>3</i><code><span class="p">}</span></code></div>
+<div class="ln "><i>4</i><code><span class="kw">classes</span><span class="p">:</span><span class="str"> </span><span class="p">{</span></code></div>
+<div class="ln "><i>5</i><code>  <span class="cls o7">service</span><span class="p">:</span><span class="str"> </span><span class="p">{</span><span class="kw">style</span><span class="p">.</span><span class="kw">border-radius</span><span class="p">:</span><span class="num"> 8</span><span class="p">}</span></code></div>
+<div class="ln "><i>6</i><code>  <span class="cls o8">store</span><span class="p">:</span><span class="str"> </span><span class="p">{</span><span class="kw">shape</span><span class="p">:</span><span class="str"> cylinder</span><span class="p">}</span></code></div>
+<div class="ln "><i>7</i><code><span class="p">}</span></code></div>
+<div class="ln "><i>8</i><code>&nbsp;</code></div>
+<div class="ln "><i>9</i><code><span class="shp o0">users</span><span class="p">:</span><span class="str"> Users </span><span class="p">{</span><span class="kw">shape</span><span class="p">:</span><span class="str"> person</span><span class="p">}</span></code></div>
+<div class="ln "><i>10</i><code><span class="shp o1">gateway</span><span class="p">:</span><span class="str"> API Gateway </span><span class="p">{</span><span class="kw">class</span><span class="p">:</span> <span class="cls o7">service</span><span class="p">}</span></code></div>
+<div class="ln "><i>11</i><code><span class="shp o2">orders</span><span class="p">:</span><span class="str"> Orders </span><span class="p">{</span><span class="kw">class</span><span class="p">:</span> <span class="cls o7">service</span><span class="p">}</span></code></div>
+<div class="ln "><i>12</i><code><span class="shp o3">db</span><span class="p">:</span><span class="str"> Orders DB ($</span><span class="p">{</span><span class="shp o5">region</span><span class="p">}</span><span class="shp">)</span> <span class="p">{</span><span class="kw">class</span><span class="p">:</span> <span class="cls o8">store</span><span class="p">}</span></code></div>
+<div class="ln "><i>13</i><code><span class="shp o4">events</span><span class="p">:</span><span class="str"> Events </span><span class="p">{</span><span class="kw">shape</span><span class="p">:</span><span class="str"> queue</span><span class="p">}</span></code></div>
+<div class="ln "><i>14</i><code>&nbsp;</code></div>
+<div class="ln "><i>15</i><code><span class="shp o0">users</span> <span class="arrow">-&gt;</span> <span class="shp o1">gateway</span><span class="p">:</span><span class="str"> HTTPS</span></code></div>
+<div class="ln "><i>16</i><code><span class="shp o1">gateway</span> <span class="arrow">-&gt;</span> <span class="shp o2">orders</span><span class="p">:</span><span class="str"> REST</span></code></div>
+<div class="ln "><i>17</i><code><span class="shp o2">orders</span> <span class="arrow">-&gt;</span> <span class="shp o3">db</span><span class="p">:</span><span class="str"> SQL</span></code></div>
+<div class="ln "><i>18</i><code><span class="shp o2">orders</span> <span class="arrow">-&gt;</span> <span class="shp o4">events</span><span class="p">:</span><span class="str"> publish</span></code></div></div></section></main><script>// Marks the shape named by data-mark with the frame the preview draws around the shape at the caret.
+document.querySelectorAll('.stage, .stage2').forEach(function (stage) {
+  var svg = stage.querySelector('svg');
+  if (svg) { svg.removeAttribute('width'); svg.removeAttribute('height'); svg.style.height = '100%'; svg.style.width = '100%'; svg.setAttribute('preserveAspectRatio', 'xMidYMid meet'); }
+  var wanted = stage.getAttribute('data-mark');
+  if (!wanted) return;
+  var groups = stage.querySelectorAll('g[class]');
+  for (var i = 0; i < groups.length; i++) {
+    if (groups[i].classList[0] !== wanted) continue;
+    var shape = groups[i].querySelector('.shape') || groups[i];
+    var box = shape.getBBox();
+    var mark = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    mark.setAttribute('class', 'd2-at-caret');
+    mark.setAttribute('x', box.x - 6); mark.setAttribute('y', box.y - 6);
+    mark.setAttribute('width', box.width + 12); mark.setAttribute('height', box.height + 12); mark.setAttribute('rx', 7);
+    groups[i].parentNode.appendChild(mark);
+    return;
+  }
+});
+</script></body></html>

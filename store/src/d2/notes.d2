@@ -1,0 +1,12 @@
+vars: {
+  region: eu-west-1
+}
+orders: Orders {shape: hexagon}
+db: Orders DB {shape: cylinder}
+orders -> db: ${region}
+
+notes: |md
+  # Orders service
+  Writes to **Orders DB** and publishes
+  an event through the `outbox`.
+|
