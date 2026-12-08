@@ -17,11 +17,13 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.regex.Pattern;
 
 /** Shows what a variable holds, after the {@code ${name}} that uses it: {@code ${region}} <i>= eu</i>. */
 public final class D2VariableHintsProvider implements InlayHintsProvider {
 
     private static final int MAX = 30;
+    private static final Pattern URL = Pattern.compile("[A-Za-z][A-Za-z0-9+.-]*://");
 
     @Override
     public @Nullable InlayHintsCollector createCollector(@NotNull PsiFile file, @NotNull Editor editor) {
@@ -40,8 +42,8 @@ public final class D2VariableHintsProvider implements InlayHintsProvider {
                 D2Resolve.Target target = declaration == null ? null : index.target(declaration);
                 List<D2KeySegment> mentions = target == null ? null : index.mentions().get(target);
                 String text = mentions == null ? null : D2Describe.variableValue(mentions);
-                if (text == null) {
-                    continue; // not found, or a map
+                if (text == null || URL.matcher(text).lookingAt()) {
+                    continue; // not found, or a map; an address is long and says little, so it is left out
                 }
                 String shown = "= " + (text.length() > MAX ? text.substring(0, MAX - 1) + "…" : text);
                 sink.addPresentation(new InlineInlayPosition(start + substitution.endOffset(), true, 0), null,

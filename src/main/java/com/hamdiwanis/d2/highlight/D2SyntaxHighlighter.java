@@ -19,6 +19,10 @@ import static com.intellij.openapi.editor.colors.TextAttributesKey.createTextAtt
 public final class D2SyntaxHighlighter extends SyntaxHighlighterBase {
 
     public static final TextAttributesKey KEY = createTextAttributesKey("D2_KEY", DefaultLanguageHighlighterColors.IDENTIFIER);
+    public static final TextAttributesKey SHAPE = createTextAttributesKey("D2_SHAPE", DefaultLanguageHighlighterColors.INSTANCE_FIELD);
+    public static final TextAttributesKey CLASS = createTextAttributesKey("D2_CLASS", DefaultLanguageHighlighterColors.FUNCTION_DECLARATION);
+    public static final TextAttributesKey VARIABLE = createTextAttributesKey("D2_VARIABLE", DefaultLanguageHighlighterColors.GLOBAL_VARIABLE);
+    public static final TextAttributesKey BOARD = createTextAttributesKey("D2_BOARD", DefaultLanguageHighlighterColors.CONSTANT);
     public static final TextAttributesKey KEYWORD = createTextAttributesKey("D2_KEYWORD", DefaultLanguageHighlighterColors.KEYWORD);
     public static final TextAttributesKey STRING = createTextAttributesKey("D2_STRING", DefaultLanguageHighlighterColors.STRING);
     public static final TextAttributesKey BLOCK_STRING = createTextAttributesKey("D2_BLOCK_STRING", DefaultLanguageHighlighterColors.STRING);

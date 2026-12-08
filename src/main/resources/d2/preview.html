@@ -78,6 +78,8 @@
     var inside = mouseX >= 0 && mouseY >= 0 && mouseX <= innerWidth && mouseY <= innerHeight;
     zoomTo(scale * f, inside ? mouseX : innerWidth / 2, inside ? mouseY : innerHeight / 2);
   }
+  /** The wheel with Ctrl or Cmd, as the IDE passes it on: pixels scrolled, at a point. */
+  function wheelZoom(pixels, x, y) { zoomTo(scale * Math.exp(-pixels * 0.01), x, y); }
   function actualSize() { zoomTo(1, innerWidth / 2, innerHeight / 2); }
   function panBy(dx, dy) {
     fitMode = false;
@@ -158,7 +160,7 @@
     e.preventDefault();
     if (e.ctrlKey || e.metaKey) {
       // Ctrl/Cmd with the wheel; a browser also reports a trackpad pinch this way.
-      zoomTo(scale * Math.exp(-e.deltaY * 0.01), e.clientX, e.clientY);
+      wheelZoom(e.deltaY, e.clientX, e.clientY);
     } else {
       panBy(-e.deltaX, -e.deltaY);
     }

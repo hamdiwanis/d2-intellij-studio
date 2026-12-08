@@ -15,7 +15,11 @@ import java.util.Map;
 public final class D2ColorSettingsPage implements ColorSettingsPage {
 
     private static final AttributesDescriptor[] DESCRIPTORS = {
-            new AttributesDescriptor("Key", D2SyntaxHighlighter.KEY),
+            new AttributesDescriptor("Names//Shape", D2SyntaxHighlighter.SHAPE),
+            new AttributesDescriptor("Names//Class", D2SyntaxHighlighter.CLASS),
+            new AttributesDescriptor("Names//Variable", D2SyntaxHighlighter.VARIABLE),
+            new AttributesDescriptor("Names//Board (layer, scenario, step)", D2SyntaxHighlighter.BOARD),
+            new AttributesDescriptor("Names//Other key", D2SyntaxHighlighter.KEY),
             new AttributesDescriptor("Keyword", D2SyntaxHighlighter.KEYWORD),
             new AttributesDescriptor("Values//Quoted string", D2SyntaxHighlighter.STRING),
             new AttributesDescriptor("Values//Block string", D2SyntaxHighlighter.BLOCK_STRING),
@@ -55,33 +59,42 @@ public final class D2ColorSettingsPage implements ColorSettingsPage {
                 \"\"\"
                 <imp>...@shared/styles</imp>
                 <kw>vars</kw>: {
-                  region: eu-west-1
+                  <var>region</var>: eu-west-1
+                }
+                <kw>classes</kw>: {
+                  <cls>service</cls>: {<kw>style</kw>.<kw>fill</kw>: "#e3f2fd"}
                 }
                 <kw>direction</kw>: right
 
-                users: Users {
+                <shp>users</shp>: Users {
                   <kw>shape</kw>: person
                 }
-                API Gateway: "Gateway (${region})" {
-                  <kw>style</kw>.<kw>fill</kw>: "#e3f2fd"
+                <shp>API Gateway</shp>: "Gateway (${region})" {
+                  <kw>class</kw>: <cls>service</cls>
                   <kw>style</kw>.<kw>opacity</kw>: 0.9
                   <kw>style</kw>.<kw>shadow</kw>: true
                 }
-                notes: |md
+                <shp>notes</shp>: |md
                   # Notes
                   Traffic enters through the gateway.
                 |
 
-                users -> API Gateway: HTTPS request
-                API Gateway <-> db; db -- cache
-                (users -> API Gateway)[0].<kw>style</kw>.<kw>stroke</kw>: red
-                <kw>classes</kw>: [a; b]
+                <shp>users</shp> -> <shp>API Gateway</shp>: HTTPS request
+                <shp>API Gateway</shp> <-> <shp>db</shp>; <shp>db</shp> -- <shp>cache</shp>
+                (<shp>users</shp> -> <shp>API Gateway</shp>)[0].<kw>style</kw>.<kw>stroke</kw>: red
+                <kw>layers</kw>: {
+                  <brd>detail</brd>: {
+                    <shp>queue</shp>
+                  }
+                }
                 """;
     }
 
     @Override
     public @Nullable Map<String, TextAttributesKey> getAdditionalHighlightingTagToDescriptorMap() {
-        return Map.of("kw", D2SyntaxHighlighter.KEYWORD, "imp", D2SyntaxHighlighter.IMPORT);
+        return Map.of("kw", D2SyntaxHighlighter.KEYWORD, "imp", D2SyntaxHighlighter.IMPORT,
+                "shp", D2SyntaxHighlighter.SHAPE, "cls", D2SyntaxHighlighter.CLASS,
+                "var", D2SyntaxHighlighter.VARIABLE, "brd", D2SyntaxHighlighter.BOARD);
     }
 
     @Override

@@ -16,6 +16,7 @@ import org.jetbrains.annotations.Nullable;
 
 import javax.swing.JComponent;
 import java.awt.Color;
+import java.awt.event.MouseWheelEvent;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
@@ -64,6 +65,34 @@ final class D2SvgView implements Disposable {
         browser.loadHTML(PAGE);
         if (SystemInfo.isMac) {
             listenForPinch();
+        }
+        browser.getCefBrowser().getUIComponent().addMouseWheelListener(this::wheel);
+    }
+
+    /**
+     * Scrolling pans, with Ctrl or Cmd it zooms. Done here because the IDE rounds what a trackpad reports to
+     * whole steps of ten pixels before the page sees it, which makes a slow pan jump; here the diagram moves
+     * by exactly what was scrolled. Only reached while the browser is drawn off screen (the IDE's default);
+     * otherwise the page gets the wheel itself.
+     */
+    private void wheel(MouseWheelEvent event) {
+        if (!loaded || event.isConsumed()) {
+            return;
+        }
+        double turned = event.getPreciseWheelRotation();
+        // macOS reports a tenth of the pixels scrolled; elsewhere one notch of the wheel is one unit.
+        double pixels = SystemInfo.isMac ? turned * 10
+                : turned * 16 * (event.getScrollType() == MouseWheelEvent.WHEEL_UNIT_SCROLL ? Math.max(1, event.getScrollAmount()) : 3);
+        event.consume();
+        if (pixels == 0 || !Double.isFinite(pixels)) {
+            return;
+        }
+        if (event.isControlDown() || event.isMetaDown()) {
+            js("wheelZoom(" + pixels + "," + event.getX() + "," + event.getY() + ")");
+        } else if (event.isShiftDown()) { // a sideways scroll arrives with Shift set
+            js("panBy(" + -pixels + ",0)");
+        } else {
+            js("panBy(0," + -pixels + ")");
         }
     }
 

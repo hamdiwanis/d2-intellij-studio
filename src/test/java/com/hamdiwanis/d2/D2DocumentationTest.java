@@ -245,6 +245,11 @@ public class D2DocumentationTest extends BasePlatformTestCase {
         assertEquals(List.of((text.length() - 1) + ":= two"), hints(new D2VariableHintsProvider(), text));
     }
 
+    public void testVariableHintLeavesOutAddresses() {
+        String text = "vars: {\n  logo: \"https://example.com/logo.svg\"\n  name: core\n}\na: ${name} {icon: ${logo}}\n";
+        assertEquals(List.of((text.indexOf("${name}") + 7) + ":= core"), hints(new D2VariableHintsProvider(), text));
+    }
+
     public void testRangeHints() {
         String text = "a.style.opacity: 0.4\na.style: {\n  stroke-width: 2\n  border-radius: 4\n}\na.width: 100\nvars: {\n  opacity: 3\n}\n";
         int opacity = text.indexOf("0.4") + 3;

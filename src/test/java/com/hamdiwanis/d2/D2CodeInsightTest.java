@@ -192,6 +192,58 @@ public class D2CodeInsightTest extends BasePlatformTestCase {
         assertEquals(List.of(), problems);
     }
 
+    public void testNamesAreColouredByWhatTheyStandFor() {
+        String text = """
+                vars: {
+                  region: eu
+                }
+                classes: {
+                  service: {style.fill: red}
+                }
+                api: Gateway {
+                  class: service
+                  inner.shape: circle
+                }
+                api -> db
+                layers: {
+                  detail: {
+                    queue
+                  }
+                }
+                """;
+        myFixture.configureByText("a.d2", text);
+        java.util.Map<String, String> colours = new java.util.TreeMap<>();
+        for (HighlightInfo info : myFixture.doHighlighting()) {
+            if (info.forcedTextAttributesKey != null && info.forcedTextAttributesKey.getExternalName().startsWith("D2_")) {
+                String name = info.forcedTextAttributesKey.getExternalName();
+                if (!name.equals("D2_KEYWORD")) {
+                    colours.merge(name, text.substring(info.getStartOffset(), info.getEndOffset()), (a, b) -> a + "," + b);
+                }
+            }
+        }
+        assertEquals("{D2_BOARD=detail, D2_CLASS=service,service, D2_SHAPE=api,inner,api,db,queue}",
+                colours.toString());
+    }
+
+    public void testEachVariableHasItsOwnColour() {
+        String text = "vars: {\n  region: eu\n  zone: a\n  net.name: core\n}\nx: ${region} ${zone}\ny: \"${net.name} in ${region}\"\n";
+        myFixture.configureByText("a.d2", text);
+        java.util.Map<String, java.util.Set<java.awt.Color>> colours = new java.util.TreeMap<>();
+        for (HighlightInfo info : myFixture.doHighlighting()) {
+            if (info.forcedTextAttributes != null && info.forcedTextAttributes.getForegroundColor() != null) {
+                colours.computeIfAbsent(text.substring(info.getStartOffset(), info.getEndOffset()), k -> new java.util.HashSet<>())
+                        .add(info.forcedTextAttributes.getForegroundColor());
+            }
+        }
+        assertEquals("[${net.name}, ${region}, ${zone}, name, net, region, zone]", colours.keySet().toString());
+        colours.values().forEach(set -> assertEquals(1, set.size())); // the same wherever it is written
+        assertEquals(colours.get("region"), colours.get("${region}"));
+        assertEquals(colours.get("zone"), colours.get("${zone}"));
+        assertEquals(colours.get("name"), colours.get("${net.name}"));
+        assertFalse(colours.get("region").equals(colours.get("zone")));
+        assertFalse(colours.get("region").equals(colours.get("name")));
+    }
+
     public void testSyntaxErrorIsReported() {
         myFixture.configureByText("a.d2", "a -> \n");
         assertFalse(myFixture.doHighlighting(HighlightSeverity.ERROR).isEmpty());
