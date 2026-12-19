@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="src/main/resources/META-INF/pluginIcon.svg" alt="D2 Studio" width="96" height="96">
+  <img src="src/main/resources/META-INF/pluginIcon.svg" alt="D2 Intellij Studio" width="96" height="96">
 </p>
 
-<h1 align="center">D2 Studio</h1>
+<h1 align="center">D2 Intellij Studio</h1>
 
 <p align="center">
   <b><a href="https://d2lang.com">D2</a> diagrams in IntelliJ IDEA and every other JetBrains IDE</b><br>
