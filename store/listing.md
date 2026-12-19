@@ -12,8 +12,9 @@ What goes into the upload form at https://plugins.jetbrains.com/plugin/add and t
 | Plugin ID | `com.hamdiwanis.d2` (read from the zip) |
 | Version | 0.1.0 |
 | Compatible with | 2026.2 (build 262) and later; only 2026.3 is tested |
-| License | Custom license (closed source): `store/EULA.md`, published at https://gist.github.com/hamdiwanis/5bfef23560da180465e23c98b9c9a98e |
-| Source code | none (the repository is private) |
+| License | Apache-2.0: https://github.com/hamdiwanis/d2-intellij-studio/blob/master/LICENSE |
+| Source code | https://github.com/hamdiwanis/d2-intellij-studio |
+| Issue tracker | https://github.com/hamdiwanis/d2-intellij-studio/issues |
 | Tags | Modeling and CASE tools (the form offers a fixed list) |
 | Price | Free |
 | Channel | Stable |

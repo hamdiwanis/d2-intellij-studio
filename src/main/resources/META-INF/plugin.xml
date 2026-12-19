@@ -1,7 +1,7 @@
 <idea-plugin>
     <id>com.hamdiwanis.d2</id>
     <name>D2 Studio</name>
-    <vendor email="hamdiwanis@gmail.com">Hamdi Wanis</vendor>
+    <vendor email="hamdiwanis@gmail.com" url="https://github.com/hamdiwanis/d2-intellij-studio">Hamdi Wanis</vendor>
     <description><![CDATA[
         <p>Write <a href="https://d2lang.com">D2</a> diagrams with a live preview and a full editor: completion,
         navigation, refactoring and error checking for the D2 diagram scripting language.</p>

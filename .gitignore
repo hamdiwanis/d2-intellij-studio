@@ -47,3 +47,9 @@ src/main/gen/
 .intellijPlatform/
 test/.idea/
 *~
+.idea/
+test/*.svg
+
+### AI assistants ###
+.claude/
+.junie/
